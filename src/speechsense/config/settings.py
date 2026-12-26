@@ -70,7 +70,9 @@ class Settings:
     project_root: Path
     data_dir: Path
     raw_data_dir: Path
+    interim_data_dir: Path
     processed_data_dir: Path
+    metadata_dir: Path
     artifacts_dir: Path
     random_seed: int = 42
     log_level: str = "INFO"
@@ -97,8 +99,14 @@ def get_settings() -> Settings:
     root = resolve_project_root()
     data_dir = _resolve_path(os.environ.get("SPEECHSENSE_DATA_DIR"), root / "data", root)
     raw_data_dir = _resolve_path(os.environ.get("SPEECHSENSE_RAW_DATA_DIR"), data_dir / "raw", root)
+    interim_data_dir = _resolve_path(
+        os.environ.get("SPEECHSENSE_INTERIM_DATA_DIR"), data_dir / "interim", root
+    )
     processed_data_dir = _resolve_path(
         os.environ.get("SPEECHSENSE_PROCESSED_DATA_DIR"), data_dir / "processed", root
+    )
+    metadata_dir = _resolve_path(
+        os.environ.get("SPEECHSENSE_METADATA_DIR"), data_dir / "metadata", root
     )
     artifacts_dir = _resolve_path(
         os.environ.get("SPEECHSENSE_ARTIFACTS_DIR"), root / "artifacts", root
@@ -111,7 +119,9 @@ def get_settings() -> Settings:
         project_root=root,
         data_dir=data_dir,
         raw_data_dir=raw_data_dir,
+        interim_data_dir=interim_data_dir,
         processed_data_dir=processed_data_dir,
+        metadata_dir=metadata_dir,
         artifacts_dir=artifacts_dir,
         random_seed=random_seed,
         log_level=log_level,

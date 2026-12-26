@@ -44,7 +44,9 @@ EXPECTED_DIRECTORIES = (
     "src/speechsense/utils",
     "tests",
     "data/raw",
+    "data/interim",
     "data/processed",
+    "data/metadata",
     "configs",
     "artifacts",
     "notebooks",
@@ -131,7 +133,9 @@ def test_settings_validation_rejects_invalid_values(tmp_path: Path) -> None:
         "project_root": tmp_path,
         "data_dir": tmp_path / "data",
         "raw_data_dir": tmp_path / "data" / "raw",
+        "interim_data_dir": tmp_path / "data" / "interim",
         "processed_data_dir": tmp_path / "data" / "processed",
+        "metadata_dir": tmp_path / "data" / "metadata",
         "artifacts_dir": tmp_path / "artifacts",
     }
     with pytest.raises(ConfigurationError, match="non-negative"):

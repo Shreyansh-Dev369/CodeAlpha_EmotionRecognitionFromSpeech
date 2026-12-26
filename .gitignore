@@ -23,15 +23,18 @@ env/
 .env.*
 !.env.example
 
-# Datasets (never commit raw, processed, or external corpora)
+# Datasets (never commit raw, interim, processed, or external corpora)
 data/raw/*
 !data/raw/.gitkeep
+data/interim/*
+!data/interim/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
 data/external/*
 !data/external/.gitkeep
 
-# Audio files anywhere in the working tree
+# Audio and dataset archive files anywhere in the working tree
+*.zip
 *.wav
 *.mp3
 *.flac

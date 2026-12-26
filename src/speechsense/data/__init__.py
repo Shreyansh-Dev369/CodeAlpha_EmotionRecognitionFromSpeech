@@ -1,1 +1,45 @@
-"""Dataset ingestion, metadata parsing, and speaker-independent split utilities (planned)."""
+"""Dataset ingestion, RAVDESS validation, and canonical manifest utilities."""
+
+from speechsense.data.ravdess import (
+    ARCHIVE_DOWNLOAD_URL,
+    ARCHIVE_NAME,
+    DATASET_LICENSE,
+    DATASET_NAME,
+    EXPECTED_ARCHIVE_MD5,
+    EXPECTED_ARCHIVE_SIZE_BYTES,
+    MANIFEST_COLUMNS,
+    ArchiveVerification,
+    AudioInspection,
+    ParsedRavdessFilename,
+    build_manifest_and_report,
+    compute_file_hash,
+    extract_archive,
+    get_ravdess_paths,
+    inspect_wav_file,
+    parse_ravdess_filename,
+    verify_archive,
+    write_manifest_csv,
+    write_validation_report_json,
+)
+
+__all__ = [
+    "ARCHIVE_DOWNLOAD_URL",
+    "ARCHIVE_NAME",
+    "DATASET_LICENSE",
+    "DATASET_NAME",
+    "EXPECTED_ARCHIVE_MD5",
+    "EXPECTED_ARCHIVE_SIZE_BYTES",
+    "MANIFEST_COLUMNS",
+    "ArchiveVerification",
+    "AudioInspection",
+    "ParsedRavdessFilename",
+    "build_manifest_and_report",
+    "compute_file_hash",
+    "extract_archive",
+    "get_ravdess_paths",
+    "inspect_wav_file",
+    "parse_ravdess_filename",
+    "verify_archive",
+    "write_manifest_csv",
+    "write_validation_report_json",
+]
