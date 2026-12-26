@@ -11,3 +11,7 @@ class ConfigurationError(SpeechSenseError, ValueError):
 
 class AudioProcessingError(SpeechSenseError):
     """Raised when audio cannot be loaded, validated, or preprocessed safely."""
+
+
+class FeatureExtractionError(SpeechSenseError):
+    """Raised when feature extraction or cache validation fails."""

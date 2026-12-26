@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "config_fingerprint": "652f7f8bc59f363e",
+  "config": {
+    "audio": {
+      "target_sample_rate": 22050,
+      "res_type": "soxr_hq",
+      "mono": true,
+      "normalize_amplitude": false,
+      "target_peak": 0.99,
+      "target_duration_seconds": 5.5,
+      "overflow_policy": "error",
+      "pad_mode": "right_zero",
+      "supported_extensions": [
+        ".wav",
+        ".flac",
+        ".ogg"
+      ]
+    },
+    "mel": {
+      "n_mels": 64,
+      "n_fft": 1024,
+      "hop_length": 256,
+      "win_length": null,
+      "window": "hann",
+      "center": true,
+      "pad_mode": "constant",
+      "power": 2.0,
+      "fmin": 0.0,
+      "fmax": null,
+      "log_ref": 1.0,
+      "amin": 1e-10,
+      "top_db": null
+    },
+    "mfcc": {
+      "n_mfcc": 40,
+      "dct_type": 2,
+      "norm": "ortho",
+      "lifter": 0.0,
+      "include_delta": true,
+      "include_min_max": false
+    },
+    "optional": {
+      "enabled": true,
+      "include_rms": true,
+      "include_zcr": true,
+      "include_spectral_centroid": true,
+      "include_spectral_bandwidth": true,
+      "include_spectral_rolloff": true,
+      "roll_percent": 0.85
+    },
+    "schema_version": "1.0"
+  },
+  "is_subset_run": false,
+  "target_records": 1439,
+  "processed_records": 1429,
+  "cached_records": 10,
+  "failed_records": 0,
+  "failed_details": [],
+  "mfcc_shape": [
+    40,
+    474
+  ],
+  "log_mel_shape": [
+    64,
+    474
+  ],
+  "mfcc_summary_dim": 160,
+  "optional_summary_dim": 10,
+  "elapsed_seconds": 52.92,
+  "metadata_index": "data/processed/feature_metadata.json",
+  "diagnostic_plots": [
+    "artifacts/diagnostics/03-01-05-01-01-01-01_01_waveform_original.png",
+    "artifacts/diagnostics/03-01-05-01-01-01-01_02_waveform_processed.png",
+    "artifacts/diagnostics/03-01-05-01-01-01-01_03_mfcc.png",
+    "artifacts/diagnostics/03-01-05-01-01-01-01_04_log_mel.png"
+  ],
+  "timestamp_utc": "2026-12-26T22:50:25.018319+00:00"
+}

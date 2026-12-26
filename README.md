@@ -10,11 +10,11 @@ Build a reproducible, CPU-friendly Python pipeline and interactive Streamlit app
 
 ## Current status
 
-Phase 2 (RAVDESS dataset acquisition, validation, and metadata engineering) is complete.
+Phase 3 (audio preprocessing, MFCC extraction, and feature engineering) is complete.
 
-- Implemented: package foundation (`src/speechsense`), environment-driven config, logging, seed helper, minimal Streamlit status stub, `.gitignore`, CI workflow, RAVDESS parser/validator (`src/speechsense/data/ravdess.py`), CLI script (`scripts/validate_ravdess.py`), unit tests (42 passing), canonical manifest (`data/metadata/ravdess_speech_manifest.csv`), validation report (`data/metadata/ravdess_validation_report.json`), and `docs/DATASET_CARD.md`.
-- Acquired and verified locally (gitignored): official `Audio_Speech_Actors_01-24.zip` (`208,468,073` bytes, MD5 match) extracted to `data/raw/RAVDESS/Audio_Speech_Actors_01-24/`. Strict validator discovered `1,440` WAVs, confirmed `1,439` valid unique recordings across all `24` actors (`0` corrupted, `0` silent, `0` hard-clipped), and flagged `1` exact SHA-256 duplicate inside the official archive (`Actor_07`, `happy`).
-- Not implemented yet: audio preprocessing, MFCC or mel spectrogram extraction, model training (classical ML, CNN, or LSTM), speaker-independent split files, evaluation reports, inference API, and the interactive Streamlit UI.
+- Implemented: package foundation, RAVDESS validator & manifest, deterministic CPU-first audio preprocessing (`src/speechsense/audio/preprocessing.py`), MFCC/log-Mel/optional acoustic extractors (`src/speechsense/features/`), atomic pickle-free `.npz` caching, CLI scripts (`scripts/validate_ravdess.py`, `scripts/extract_features.py`), unit tests (56 passing), and documentation (`docs/DATASET_CARD.md`, `docs/FEATURE_ENGINEERING.md`).
+- Computed locally (gitignored): all `1,439` valid unique RAVDESS recordings extracted once (`mfcc=(40, 474)`, `log_mel=(64, 474)`, `mfcc_summary=(160,)`, `optional_summary=(10,)`, `0` failed, `0` truncated, `5` stereo→mono downmixed).
+- Not implemented yet: speaker-independent split files, classical ML training, CNN/LSTM training, evaluation reports, inference API, and the interactive Streamlit UI.
 
 No models have been trained, and no benchmark metrics exist yet.
 
@@ -189,7 +189,7 @@ CI runs these exact checks on pushes and pull requests to `main` using Python `3
 
 - [x] Phase 1: Project foundation, package structure, CI, architecture, and design system
 - [x] Phase 2: Dataset acquisition, licence verification, integrity checks, and metadata indexing
-- [ ] Phase 3: Audio preprocessing and feature extraction (MFCC and mel spectrograms)
+- [x] Phase 3: Audio preprocessing and feature extraction (MFCC and log-Mel spectrograms)
 - [ ] Phase 4: Exploratory data analysis and speaker-independent split generation
 - [ ] Phase 5: Classical ML baselines and evaluation harness
 - [ ] Phase 6: PyTorch CNN and LSTM models, training tracking, and model comparison

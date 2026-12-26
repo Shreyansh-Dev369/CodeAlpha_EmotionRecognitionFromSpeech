@@ -59,7 +59,57 @@ Local environment note: default `pytest` `tmp_path` failed with `PermissionError
 
 ### Exact next phase
 
-**Prompt 03/08 — Audio preprocessing and feature extraction** (start from `data/metadata/ravdess_speech_manifest.csv` filtering `validation_status == "valid"`, explicitly handle the 5 stereo files and wide dynamic range, preserve `actor_id` through all stages).
+**Prompt 04/08 — Exploratory data analysis, speaker-independent splits & classical ML baselines** (or next planned modelling milestone consuming `data/processed/` caches and `data/metadata/ravdess_speech_manifest.csv`).
+
+---
+
+## Phase 3 — Audio Preprocessing, MFCC Extraction & Feature Engineering
+
+**Status**: Complete locally (full extraction executed once across all `1,439` valid RAVDESS recordings; `0` failures). Remote push still pending GitHub `origin` remote.
+
+### Environment note
+
+- Drive `C:` reached `0.04 GB` free space during pip installation; created `.venv` inside the repository on `D:` with `--system-site-packages` (gitignored) and installed missing packages there with cache/temp redirected to `D:`.
+- Installed versions verified: `librosa 1.1.0`, `numba 0.68.1`, `soundfile 0.14.0`, `matplotlib 3.11.2`, `soxr 1.2.0`, `numpy 2.5.2`, `scipy 1.18.1`.
+- Note: `%LOCALAPPDATA%\pip\cache` holds ~`308.6 MB` (left untouched); clearing it manually would free space on `C:` and resolve Windows pagefile tightness when importing both `numba`/`llvmlite` and `torch` in a single Python process.
+
+### Completed work
+
+- Audio preprocessing (`src/speechsense/audio/preprocessing.py`): `AudioPreprocessConfig` (`22,050 Hz`, `soxr_hq`, mono mean downmix, optional disabled peak norm, `5.5 s` right zero-pad with `overflow_policy="error"`), `ProcessedAudio`, `load_audio()`, `preprocess_audio()`, `preprocess_waveform()`, `compute_valid_frame_count()`.
+- Feature configs & extractors (`src/speechsense/features/config.py`, `extractors.py`):
+  - Log-Mel: `64` Mel bands, `n_fft=1024`, `hop_length=256`, `window="hann"`, `ref=1.0`, `amin=1e-10`, `top_db=None` → `(64, 474)` `float32`.
+  - MFCC: `40` coeffs derived from `log_mel` (`dct_type=2`, `norm="ortho"`) → `(40, 474)` `float32`; masked summary (`mean`, `std`, 1st-order `delta mean`, `delta std` over `valid_frames`) → `(160,)` `float32`.
+  - Optional acoustic summary (separately toggleable, computed over unpadded audio): RMS, ZCR, spectral centroid, spectral bandwidth, spectral rolloff (`mean` + `std`) → `(10,)` `float32`.
+- Atomic pickle-free caching (`src/speechsense/features/cache.py`): `.npz` bundles (`mfcc/`, `log_mel/`, `classical_features/`), `allow_pickle=False`, staleness checks (source hash, config fingerprint, schema version, shapes, finiteness), metadata index at `data/processed/feature_metadata.json`.
+- CLI (`scripts/extract_features.py`): supports `--limit`, `--force`, `--normalize-amplitude`, `--no-optional-features`, `--plot-diagnostics`.
+- Documentation: `docs/FEATURE_ENGINEERING.md` and `data/metadata/feature_extraction_report.json`.
+
+### Actual extraction results (`config_fingerprint = 652f7f8bc59f363e`)
+
+- Subset check (`--limit 10`): `10` processed in `5.51s`; rerun hit `10/10` cache in `0.01s`.
+- Full run (`--plot-diagnostics`): `1,429` processed + `10` cached = **`1,439 / 1,439` ok**, `0` failed, `52.92s` elapsed.
+- Provenance verified: `24` actors preserved, `5` stereo→mono downmixed, `1,439` resampled, `1,439` padded, `0` truncated.
+- Diagnostics written (gitignored): `artifacts/diagnostics/03-01-05-01-01-01-01_{01_waveform_original,02_waveform_processed,03_mfcc,04_log_mel}.png`.
+
+### Tests & Ruff
+
+- `ruff format --check .` → `33 files already formatted` (exit 0)
+- `ruff check .` → `All checks passed!` (exit 0)
+- `pytest` (audio + features + ravdess, 36 tests) → `36 passed in 1.81s` (exit 0)
+- `pytest` (`test_project_structure.py`, 20 tests) → `20 passed in 1.67s` (exit 0)
+  (Ran separately because loading `llvmlite`/`numba` and `torch` in one process hit Windows `MemoryError` with `0.04 GB` free on `C:`.)
+
+### Git commits (Phase 3)
+
+- Commit 1: `8763ac0914341778b457086b8b3d1f3e754dcd55` (`feat: implement reusable audio preprocessing pipeline`)
+- Commit 2: `feat: add MFCC and log-mel feature extraction` (contains this update; hash reported in completion summary)
+- Remote / push status: **no `origin` remote configured**; not pushed.
+
+### Outstanding items
+
+- Connect GitHub `origin` remote (`CodeAlpha_EmotionRecognitionFromSpeech`) and push `main`.
+- Free space on `C:` (e.g., user pip cache cleanup) before running PyTorch + Librosa together in one process.
+- Fit any scalers strictly on training speakers only in the modelling phase; keep `actor_id` out of feature inputs.
 
 ---
 
@@ -97,7 +147,7 @@ Local environment note: default `pytest` `tmp_path` failed with `PermissionError
 ### Git commits (Phase 2)
 
 - Commit 1: `9b7f0f21f980655c65fd2f336330680654e19518` (`feat: add RAVDESS dataset validation pipeline`)
-- Commit 2: `docs: document RAVDESS dataset and validation results` (contains this update; hash reported in completion summary)
+- Commit 2: `6e7c72773798f4a3a5162ee9e3025706a58a30c2` (`docs: document RAVDESS dataset and validation results`)
 - Remote / push status: **no `origin` remote configured**; not pushed.
 
 ### Outstanding items
