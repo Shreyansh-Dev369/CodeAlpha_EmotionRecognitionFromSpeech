@@ -1,0 +1,93 @@
+{
+  "split_id": "c9cccf86a5bb",
+  "seed": 42,
+  "strategy": "deterministic_group_distribution_search(2000_candidates)",
+  "selection_criterion": "min(missing_classes, class_proportion_sse, sample_proportion_sse)",
+  "total_samples": 1439,
+  "total_actors": 24,
+  "actor_overlap_count": 0,
+  "actor_ids_by_partition": {
+    "train": [
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "11",
+      "13",
+      "18",
+      "19",
+      "21",
+      "23"
+    ],
+    "val": [
+      "12",
+      "16",
+      "22",
+      "24"
+    ],
+    "test": [
+      "14",
+      "15",
+      "17",
+      "20"
+    ]
+  },
+  "actor_counts": {
+    "train": 16,
+    "val": 4,
+    "test": 4
+  },
+  "sample_counts": {
+    "train": 959,
+    "val": 240,
+    "test": 240
+  },
+  "sample_proportions": {
+    "train": 0.666435,
+    "val": 0.166782,
+    "test": 0.166782
+  },
+  "class_counts_by_partition": {
+    "train": {
+      "neutral": 64,
+      "calm": 128,
+      "happy": 127,
+      "sad": 128,
+      "angry": 128,
+      "fearful": 128,
+      "disgust": 128,
+      "surprised": 128
+    },
+    "val": {
+      "neutral": 16,
+      "calm": 32,
+      "happy": 32,
+      "sad": 32,
+      "angry": 32,
+      "fearful": 32,
+      "disgust": 32,
+      "surprised": 32
+    },
+    "test": {
+      "neutral": 16,
+      "calm": 32,
+      "happy": 32,
+      "sad": 32,
+      "angry": 32,
+      "fearful": 32,
+      "disgust": 32,
+      "surprised": 32
+    }
+  },
+  "missing_classes_by_partition": {
+    "train": [],
+    "val": [],
+    "test": []
+  }
+}

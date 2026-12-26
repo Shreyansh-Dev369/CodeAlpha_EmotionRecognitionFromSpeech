@@ -15,3 +15,11 @@ class AudioProcessingError(SpeechSenseError):
 
 class FeatureExtractionError(SpeechSenseError):
     """Raised when feature extraction or cache validation fails."""
+
+
+class DataValidationError(SpeechSenseError):
+    """Raised when dataset manifests, features, or splits fail validation."""
+
+
+class ModelingError(SpeechSenseError):
+    """Raised when model training, evaluation, or artifact loading fails."""
