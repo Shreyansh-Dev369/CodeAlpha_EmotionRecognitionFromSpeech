@@ -10,13 +10,22 @@ Build a reproducible, CPU-friendly Python pipeline and interactive Streamlit app
 
 ## Current status
 
-Phase 3 (audio preprocessing, MFCC extraction, and feature engineering) is complete.
+Phases 1–6 are complete locally on branch `main` (Streamlit UI and deployment pending Phase 7–8).
 
-- Implemented: package foundation, RAVDESS validator & manifest, deterministic CPU-first audio preprocessing (`src/speechsense/audio/preprocessing.py`), MFCC/log-Mel/optional acoustic extractors (`src/speechsense/features/`), atomic pickle-free `.npz` caching, CLI scripts (`scripts/validate_ravdess.py`, `scripts/extract_features.py`), unit tests (56 passing), and documentation (`docs/DATASET_CARD.md`, `docs/FEATURE_ENGINEERING.md`).
-- Computed locally (gitignored): all `1,439` valid unique RAVDESS recordings extracted once (`mfcc=(40, 474)`, `log_mel=(64, 474)`, `mfcc_summary=(160,)`, `optional_summary=(10,)`, `0` failed, `0` truncated, `5` stereo→mono downmixed).
-- Not implemented yet: speaker-independent split files, classical ML training, CNN/LSTM training, evaluation reports, inference API, and the interactive Streamlit UI.
+- **Data & features**: `1,439` valid unique RAVDESS speech clips (`24` actors; `1` duplicate excluded), cached as Log-Mel `(64, 474)`, sequential MFCC `(40, 474)`, and masked classical `mfcc_summary` `(160,)` (`config_fingerprint=652f7f8bc59f363e`).
+- **Speaker-independent split**: `data/metadata/speaker_independent_split.csv` (`split_id=c9cccf86a5bb`, `0` actor overlap: `16` train / `4` val / `4` test actors).
+- **Selected model**: `svm_rbf_c1_scale_bal` (`StandardScaler` + RBF `SVC`, `1.33 MB` gitignored local artifact), selected strictly on validation Macro F1 before single-pass test evaluation.
+- **Verified results** (experimental studio-acted speech only — see `docs/FINAL_EVALUATION.md` and `docs/MODEL_CARD.md`):
 
-No models have been trained, and no benchmark metrics exist yet.
+| Model | Val Macro F1 | Val Bal Acc | Val OvR AUC | Test Macro F1 | Test Bal Acc |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `dummy_stratified` | 0.1056 | 0.1094 | 0.4908 | — | — |
+| `LogMelCNN` (`91,768` params) | 0.3508 | 0.4414 | 0.8327 | — | — |
+| `rf_200_dnone_s2_l1_bal` | 0.3992 | 0.4258 | 0.8393 | — | — |
+| `MFCCLSTM` (`170,568` params) | 0.4008 | 0.3984 | 0.8079 | — | — |
+| **`svm_rbf_c1_scale_bal`** *(selected)* | **0.4749** | **0.4883** | **0.8471** | **0.4182** | **0.4375** |
+
+Held-out test (`n=240`, `4` unseen actors `14, 15, 17, 20`): Accuracy `0.4292`, Weighted F1 `0.4238`, OvR Macro ROC-AUC `0.8226`, ECE `0.1006` (confidence scores are uncalibrated).
 
 ## Target emotion categories
 
@@ -190,10 +199,10 @@ CI runs these exact checks on pushes and pull requests to `main` using Python `3
 - [x] Phase 1: Project foundation, package structure, CI, architecture, and design system
 - [x] Phase 2: Dataset acquisition, licence verification, integrity checks, and metadata indexing
 - [x] Phase 3: Audio preprocessing and feature extraction (MFCC and log-Mel spectrograms)
-- [ ] Phase 4: Exploratory data analysis and speaker-independent split generation
-- [ ] Phase 5: Classical ML baselines and evaluation harness
-- [ ] Phase 6: PyTorch CNN and LSTM models, training tracking, and model comparison
-- [ ] Phase 7: Inference layer and interactive Streamlit application
+- [x] Phase 4: Speaker-independent splitting and classical ML baselines (`docs/BASELINE_EXPERIMENTS.md`)
+- [x] Phase 5: PyTorch CNN and LSTM models (`docs/DEEP_LEARNING_EXPERIMENTS.md`)
+- [x] Phase 6: Final comparison, single-pass held-out test evaluation, model card & inference package (`docs/FINAL_EVALUATION.md`, `docs/MODEL_CARD.md`)
+- [ ] Phase 7: Interactive Streamlit application
 - [ ] Phase 8: Final QA, packaging, documentation polish, and presentation
 
 ## Dataset attribution and licence

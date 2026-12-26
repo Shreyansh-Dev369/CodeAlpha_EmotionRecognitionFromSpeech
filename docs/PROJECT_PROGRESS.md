@@ -59,7 +59,47 @@ Local environment note: default `pytest` `tmp_path` failed with `PermissionError
 
 ### Exact next phase
 
-**Prompt 06/08 — Final model selection, controlled refinement / comparison, and single-pass held-out test evaluation** on `split_id=c9cccf86a5bb` (`test` actors `14, 15, 17, 20`, `n=240`).
+**Prompt 07/08 — Interactive Streamlit application** consuming `SpeechSensePredictor` (`src/speechsense/inference/pipeline.py`) and `artifacts/final_model/` (`model.joblib` + `model_manifest.json`) following `docs/DESIGN_SYSTEM.md`.
+
+---
+
+## Phase 6 — Final Evaluation, Model Comparison & Inference Packaging
+
+**Status**: Complete locally (`svm_rbf_c1_scale_bal` locked strictly from validation Macro F1 and evaluated **exactly once** on the held-out speaker-independent test set). Remote push still pending GitHub `origin` remote.
+
+### Validation comparison & locked winner (`split_id = c9cccf86a5bb`)
+
+- Compared all completed models: `dummy_most_frequent` (`0.0294`), `dummy_stratified` (`0.1056`), `rf_200_dnone_s2_l1_bal` (`0.3992`), `LogMelCNN` (`0.3508`, `91,768` params), `MFCCLSTM` (`0.4008`, `170,568` params), and **`svm_rbf_c1_scale_bal` (`0.4749`, `1.33 MB`)**.
+- Selected & locked **`svm_rbf_c1_scale_bal`** prior to touching test data (led every validation metric: Macro F1 `0.4749`, Bal Acc `0.4883`, Acc `0.5125`, Weighted F1 `0.4977`, OvR Macro ROC-AUC `0.8471`).
+
+### Single-pass held-out test results (`n = 240`, `4` unseen actors: `14, 15, 17, 20`)
+
+- **Test Macro F1**: **`0.4182`** (Val: `0.4749`, `Δ = -0.0567`)
+- **Balanced Accuracy**: **`0.4375`** (`3.5×` chance `0.1250`) | **Accuracy**: `0.4292` | **Weighted F1**: `0.4238`
+- **OvR Macro ROC-AUC**: `0.8226` | **ECE (10 bins)**: `0.1006` | **Brier**: `0.7153`
+- Per-class test F1: `calm=0.6667`, `angry=0.5085`, `fearful=0.4857`, `surprised=0.4651`, `happy=0.4000`, `neutral=0.3333`, `disgust=0.3158`, `sad=0.1702` (weakest across both val & test).
+- Per-actor test Macro F1: `14: 0.3767`, `15: 0.4109`, `17: 0.3399`, `20: 0.4136`.
+- Mid-high confidence bins (`0.60–0.90`) overstate empirical accuracy (`40%–67%`); scores remain uncalibrated.
+
+### Inference package & safety checks
+
+- Implemented `SpeechSensePredictor` (`src/speechsense/inference/pipeline.py`): validates fingerprint, extension, corruption, silence (`peak < 1e-5`), and max duration (`5.5 s`), returning uncalibrated class scores and responsible-use disclaimer.
+- Warm single-clip CPU latency: `94.95 ms` (`2.62 s` cold start). Amplitude `0.25×–2.0×` preserved `neutral` on `03-01-01-01-01-01-14.wav`; truncating to `1.5 s` flipped to `fearful`.
+
+### Artifacts & docs
+
+- Tracked: `docs/FINAL_EVALUATION.md`, `docs/MODEL_CARD.md`, `data/metadata/final_evaluation_summary.json`, updated `README.md`.
+- Local gitignored (`artifacts/final_model/`): `model.joblib` (`1,332,009` bytes), `model_manifest.json`, `final_test_report.json`, and 3 PNG plots under `plots/`.
+
+### Tests, lint & commits (Phase 6)
+
+- `ruff format --check .` → `54 files already formatted` (exit 0)
+- `ruff check .` → `All checks passed!` (exit 0)
+- `pytest tests/test_final_inference.py tests/test_classical_baselines.py tests/test_project_structure.py -v` → `30 passed, 69 warnings in 14.22s` (exit 0; warnings are sklearn 1.9 `SVC(probability=True)` and joblib/NumPy 2.5 `array.shape`)
+- Commit 1: `db181cb981c9f6cc829c2f1fe440da50f4931389` (`feat: add final model evaluation and comparison`)
+- Commit 2: `23315d78416178bccdba5cabb58bf5656a8b021c` (`feat: package selected speech emotion model for inference`)
+- Commit 3: `docs: document final evaluation and model limitations` (contains this update; hash reported in completion summary)
+- Remote / push status: **no `origin` remote configured**; not pushed.
 
 ---
 
