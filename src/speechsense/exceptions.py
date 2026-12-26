@@ -7,3 +7,7 @@ class SpeechSenseError(Exception):
 
 class ConfigurationError(SpeechSenseError, ValueError):
     """Raised when environment or application configuration is invalid."""
+
+
+class AudioProcessingError(SpeechSenseError):
+    """Raised when audio cannot be loaded, validated, or preprocessed safely."""
