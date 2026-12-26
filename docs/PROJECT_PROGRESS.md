@@ -59,7 +59,47 @@ Local environment note: default `pytest` `tmp_path` failed with `PermissionError
 
 ### Exact next phase
 
-**Prompt 05/08 — Deep learning models (CNN on log-Mel spectrograms & LSTM on temporal MFCC matrices)** reusing `data/metadata/speaker_independent_split.csv` (`split_id=c9cccf86a5bb`).
+**Prompt 06/08 — Final model selection, controlled refinement / comparison, and single-pass held-out test evaluation** on `split_id=c9cccf86a5bb` (`test` actors `14, 15, 17, 20`, `n=240`).
+
+---
+
+## Phase 5 — Deep Learning Implementation (CNN & LSTM)
+
+**Status**: Complete locally (both compact PyTorch models trained on CPU against `split_id=c9cccf86a5bb`; test partition untouched; strict `weights_only=True` checkpoint reloads verified). Remote push still pending GitHub `origin` remote.
+
+### Architectures & training pipeline
+
+- `LogMelCNN` (`src/speechsense/models/deep.py`): 4-block 2D CNN (`1→16→32→64→96`) over `(1, 64, 474)` Log-Mel spectrograms with padding-aware masked temporal mean+max pooling (`91,768` trainable params).
+- `MFCCLSTM` (`src/speechsense/models/deep.py`): 2-layer bidirectional LSTM (`hidden_size=64`) over `(474, 40)` MFCC sequences with exact padding-invariant `temporal_downsample=2` stride (`T=237`, `~23.2 ms` step), `pack_padded_sequence`, final valid hidden states + masked mean pooling (`170,568` trainable params).
+- Dataset & trainer (`src/speechsense/data/deep_datasets.py`, `src/speechsense/models/trainer.py`, `scripts/train_deep_models.py`): train-only masked per-channel normalization, train-only inverse-frequency class weights (`neutral=1.776`), mild training-only augmentation, `AdamW(lr=1e-3, wd=1e-2)`, `ReduceLROnPlateau`, early stopping (`patience=10`) on validation Macro F1, pure-primitive `.pt` metadata (`weights_only=True`).
+
+### Actual validation results (test set `n=240` untouched)
+
+| Model | Params | Best / Done ep | Train time (CPU) | Val Macro F1 | Balanced Acc | Accuracy | OvR Macro ROC-AUC |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `dummy_stratified` (Ph 4) | — | — | — | 0.1056 | 0.1094 | 0.1083 | 0.4908 |
+| `rf_200_dnone_s2_l1_bal` (Ph 4) | — | — | — | 0.3992 | 0.4258 | 0.4500 | 0.8393 |
+| **`svm_rbf_c1_scale_bal` (Ph 4)** | — | — | — | **0.4749** | **0.4883** | **0.5125** | **0.8471** |
+| `LogMelCNN` | 91,768 | 16 / 26 | 415.31 s | 0.3508 | 0.4414 | 0.4208 | 0.8327 |
+| `MFCCLSTM` | 170,568 | 12 / 22 | 1,255.76 s | 0.4008 | 0.3984 | 0.4250 | 0.8079 |
+
+- Key finding: `svm_rbf_c1_scale_bal` still leads validation Macro F1 (`0.4749`). `LogMelCNN` underfitted (`tr_loss > val_loss`, `happy` & `fearful` collapsed to `0.0` F1) yet excelled on `calm` (`0.7692`) and `neutral` (`0.4444`); `MFCCLSTM` beat RF slightly on Macro F1 (`0.4008`), overfitted after ep 12 (`tr_loss 0.96→0.45`, `val_loss 1.65→2.38`), and collapsed on `neutral` (`0.0`).
+- Host note: `0.15 GB` free on `C:` / `1.4 GB` free virtual commit required releasing raw buffers and running CNN (`bs=16`) and LSTM (`bs=32`, `stride=2`) in separate CPU processes.
+
+### Artifacts & docs
+
+- Tracked: `docs/DEEP_LEARNING_EXPERIMENTS.md`, `data/metadata/deep_learning_experiment_summary.json`.
+- Local gitignored (`artifacts/deep_learning/`): `cnn/{best_model.pt,config.json,history.json,metrics.json}`, `lstm/{best_model.pt,config.json,history.json,metrics.json}`, and 4 PNG plots under `plots/`.
+
+### Tests, lint & commits (Phase 5)
+
+- `ruff format --check .` → `49 files already formatted` (exit 0)
+- `ruff check .` → `All checks passed!` (exit 0)
+- `pytest tests/test_deep_learning.py tests/test_classical_baselines.py tests/test_project_structure.py -v` → `34 passed, 34 warnings in 19.80s` (exit 0; zero warnings from `test_deep_learning.py`)
+- Commit 1: `a2bdd5588fc172167cdd49e9faa03cae83c75fbf` (`feat: implement CNN and LSTM speech classifiers`)
+- Commit 2: `870e2eca62e5489b1fd31468abfc362ef490404b` (`feat: add reproducible deep learning training pipeline`)
+- Commit 3: `docs: record deep learning experiments and validation results` (contains this update; hash reported in completion summary)
+- Remote / push status: **no `origin` remote configured**; not pushed.
 
 ---
 
