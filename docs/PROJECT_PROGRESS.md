@@ -59,7 +59,64 @@ Local environment note: default `pytest` `tmp_path` failed with `PermissionError
 
 ### Exact next phase
 
-**Prompt 04/08 — Exploratory data analysis, speaker-independent splits & classical ML baselines** (or next planned modelling milestone consuming `data/processed/` caches and `data/metadata/ravdess_speech_manifest.csv`).
+**Prompt 05/08 — Deep learning models (CNN on log-Mel spectrograms & LSTM on temporal MFCC matrices)** reusing `data/metadata/speaker_independent_split.csv` (`split_id=c9cccf86a5bb`).
+
+---
+
+## Phase 4 — Classical Machine Learning Baselines & Speaker-Independent Evaluation
+
+**Status**: Complete locally (validation experiments run once across 14 candidates; test partition untouched). Remote push still pending GitHub `origin` remote.
+
+### Feature source & validation
+
+- Manifest: `data/metadata/ravdess_speech_manifest.csv` (`1,439` valid unique clips; `1` duplicate excluded).
+- Features: `data/processed/classical_features/*.npz` (`mfcc_summary`, `160` dims: masked `mean`, `std`, `delta_mean`, `delta_std` over `40` MFCCs; `config_fingerprint=652f7f8bc59f363e`, `schema_version=1.0`).
+- Checks passed: `1,439 / 1,439` matched source hashes/labels/actors, `24` actors, `0` NaN/Inf, `0` duplicates, `0` corrupted files, `1,439` temporal MFCC `(40, 474)` files verified present. Identity/metadata fields excluded from `X`.
+
+### Speaker-independent split (`split_id = c9cccf86a5bb`, `seed = 42`)
+
+- Saved manifest: `data/metadata/speaker_independent_split.csv` (`data/metadata/speaker_independent_split_summary.json`).
+- Actor overlap: **`0`**. All `8` classes present in every partition.
+  - `train`: `16` actors (`01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 13, 18, 19, 21, 23`), `n=959` (`66.64%`).
+  - `val`: `4` actors (`12, 16, 22, 24`), `n=240` (`16.68%`).
+  - `test` (**untouched**): `4` actors (`14, 15, 17, 20`), `n=240` (`16.68%`).
+- Noted limitation: under `seed=42`, all `4` validation actors are even-numbered (female in RAVDESS coding), while `train` is `9` odd / `7` even and reserved `test` is `2` odd / `2` even. Split retained unchanged to avoid post-hoc bias.
+
+### Experiments & validation results (test set untouched)
+
+Controlled 14-candidate suite using leakage-safe Scikit-learn Pipelines (`StandardScaler` fitted strictly on `train` for SVM; no scaler for Random Forest / Dummy):
+
+| Model family | Best candidate | Val Macro F1 | Balanced Acc | Accuracy | OvR ROC-AUC | Fit (s) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Dummy | `dummy_most_frequent` | 0.0294 | 0.1250 | 0.1333 | 0.5000 | 0.017 |
+| Dummy | `dummy_stratified` | 0.1056 | 0.1094 | 0.1083 | 0.4908 | 0.001 |
+| SVM (RBF, scaled) | **`svm_rbf_c1_scale_bal`** | **0.4749** | **0.4883** | **0.5125** | **0.8471** | **0.756** |
+| Random Forest | `rf_200_dnone_s2_l1_bal` | 0.3992 | 0.4258 | 0.4500 | 0.8393 | 1.308 |
+
+- **Selected classical baseline**: `svm_rbf_c1_scale_bal` (`C=1.0`, `gamma="scale"`, `class_weight="balanced"`, `probability=True`).
+- Key error finding: `neutral` (`F1=0.1333`), `sad` (`0.2500`), and `calm` (`0.3333`) drove most confusion (`calm→sad`: `10/32`), whereas `surprised` (`0.8116`) and `angry` (`0.6857`) performed strongly. Per-actor validation Macro F1 ranged `0.3434` (`Actor_16`) to `0.5307` (`Actor_24`).
+
+### Artifacts & docs
+
+- Tracked: `docs/BASELINE_EXPERIMENTS.md`, `data/metadata/speaker_independent_split.csv`, `data/metadata/speaker_independent_split_summary.json`, `data/metadata/baseline_experiment_summary.json`.
+- Local gitignored (`artifacts/baselines/`): `selected_baseline_model.joblib` (`1.33 MB`), `selected_baseline_metadata.json`, `experiment_results.json`, `error_analysis.json`, and 4 PNG plots under `plots/`.
+- Inference wrapper: `src/speechsense/inference/classical.py` (`ClassicalEmotionPredictor`), smoke-verified round-trip on validation sample 0.
+
+### Remaining issues
+
+- Configure GitHub `origin` remote and push `main`.
+- `scikit-learn 1.9.0` warns that `SVC(probability=True)` is deprecated in favor of `CalibratedClassifierCV(SVC(), ensemble=False)` (removal in 1.11); `joblib 1.5.3` / `NumPy 2.5.2` emits an `array.shape` `DeprecationWarning`.
+- Free space on `C:` before running `librosa`/`numba` + `torch` in one process.
+- Deep learning comparisons (CNN/LSTM) and final held-out test evaluation remain pending.
+
+### Git commits & tests (Phase 4)
+
+- `ruff format --check .` → `42 files already formatted` (exit 0)
+- `ruff check .` → `All checks passed!` (exit 0)
+- `pytest tests/test_classical_baselines.py tests/test_project_structure.py -v` → `27 passed, 34 warnings in 3.21s` (exit 0; warnings are sklearn 1.9 `SVC(probability=True)` FutureWarning and joblib/NumPy 2.5 `array.shape` DeprecationWarning)
+- Commit 1: `71605a32d24a214e8ace18f60e8363bd81551cca` (`feat: add speaker-independent ML evaluation pipeline`)
+- Commit 2: `feat: benchmark classical speech emotion classifiers` (contains this update; hash reported in completion summary)
+- Remote / push status: **no `origin` remote configured**; not pushed.
 
 ---
 
