@@ -1,0 +1,5 @@
+# Lightweight development, linting, and testing dependencies.
+# Does not pull audio processing or deep learning packages.
+
+pytest>=8.0
+ruff>=0.9
