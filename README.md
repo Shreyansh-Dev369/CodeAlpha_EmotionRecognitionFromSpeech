@@ -10,12 +10,13 @@ Build a reproducible, CPU-friendly Python pipeline and interactive Streamlit app
 
 ## Current status
 
-Phase 1 (project foundation, architecture, and design direction) is complete.
+Phase 2 (RAVDESS dataset acquisition, validation, and metadata engineering) is complete.
 
-- Implemented: package layout (`src/speechsense`), environment-driven configuration, CWD-independent path resolution, logging setup, opportunistic random seed helper, minimal Streamlit status entrypoint, `.gitignore`, dependency separation, foundation tests, GitHub Actions CI, and project documentation.
-- Not implemented yet: dataset download/validation, audio loading or preprocessing, MFCC or mel spectrogram extraction, model training (classical ML, CNN, or LSTM), evaluation reports, inference API, and the interactive Streamlit UI.
+- Implemented: package foundation (`src/speechsense`), environment-driven config, logging, seed helper, minimal Streamlit status stub, `.gitignore`, CI workflow, RAVDESS parser/validator (`src/speechsense/data/ravdess.py`), CLI script (`scripts/validate_ravdess.py`), unit tests (42 passing), canonical manifest (`data/metadata/ravdess_speech_manifest.csv`), validation report (`data/metadata/ravdess_validation_report.json`), and `docs/DATASET_CARD.md`.
+- Acquired and verified locally (gitignored): official `Audio_Speech_Actors_01-24.zip` (`208,468,073` bytes, MD5 match) extracted to `data/raw/RAVDESS/Audio_Speech_Actors_01-24/`. Strict validator discovered `1,440` WAVs, confirmed `1,439` valid unique recordings across all `24` actors (`0` corrupted, `0` silent, `0` hard-clipped), and flagged `1` exact SHA-256 duplicate inside the official archive (`Actor_07`, `happy`).
+- Not implemented yet: audio preprocessing, MFCC or mel spectrogram extraction, model training (classical ML, CNN, or LSTM), speaker-independent split files, evaluation reports, inference API, and the interactive Streamlit UI.
 
-No dataset has been downloaded, no models have been trained, and no benchmark metrics exist yet.
+No models have been trained, and no benchmark metrics exist yet.
 
 ## Target emotion categories
 
@@ -68,15 +69,21 @@ PyTorch is intentionally kept outside `requirements.txt` so environment checks a
 ├── configs/                    # Reserved for experiment YAML specs
 ├── data/
 │   ├── README.md
-│   ├── raw/                    # Ignored source recordings
-│   └── processed/              # Ignored manifests and extracted features
+│   ├── raw/                    # Ignored archive and extracted WAV recordings
+│   ├── interim/                # Ignored temporary validated outputs
+│   ├── processed/              # Ignored future processed features/splits
+│   └── metadata/
+│       ├── ravdess_speech_manifest.csv
+│       └── ravdess_validation_report.json
 ├── docs/
 │   ├── ARCHITECTURE.md
+│   ├── DATASET_CARD.md
 │   ├── DESIGN_SYSTEM.md
 │   ├── DEVELOPMENT.md
 │   └── PROJECT_PROGRESS.md
 ├── notebooks/                  # Reserved for exploratory notebooks
-├── scripts/                    # Reserved for CLI/training entrypoints
+├── scripts/
+│   └── validate_ravdess.py     # Download (once), extract (once), and validate RAVDESS
 ├── src/speechsense/
 │   ├── __init__.py
 │   ├── exceptions.py
@@ -87,14 +94,17 @@ PyTorch is intentionally kept outside `requirements.txt` so environment checks a
 │   │   ├── __init__.py
 │   │   ├── logging.py
 │   │   └── reproducibility.py
-│   ├── data/__init__.py        # Planned: ingestion, metadata, splits
+│   ├── data/
+│   │   ├── __init__.py
+│   │   └── ravdess.py          # Parser, WAV inspector, archive verifier, manifest builder
 │   ├── audio/__init__.py       # Planned: validation, preprocessing
 │   ├── features/__init__.py    # Planned: MFCC & mel spectrograms
 │   ├── models/__init__.py      # Planned: classical ML, CNN, LSTM
 │   ├── evaluation/__init__.py  # Planned: metrics & error analysis
 │   └── inference/__init__.py   # Planned: prediction interface
 ├── tests/
-│   └── test_project_structure.py
+│   ├── test_project_structure.py
+│   └── test_ravdess_validation.py
 ├── pyproject.toml
 ├── requirements.txt
 └── requirements-dev.txt
@@ -155,7 +165,13 @@ streamlit run app/streamlit_app.py
 
 ## Dataset preparation
 
-The dataset is not included in this repository and has not been downloaded yet. When Phase 2 begins, place raw RAVDESS speech-only recordings under `data/raw/` (or point `SPEECHSENSE_RAW_DATA_DIR` to an external location) and keep derived manifests and features under `data/processed/`. Both directories and all audio extensions are gitignored. Details are in `data/README.md`.
+Raw recordings and ZIP archives are gitignored and never committed to GitHub. To acquire and validate the official speech-only subset locally:
+
+```bash
+python scripts/validate_ravdess.py --download --extract
+```
+
+The script downloads `Audio_Speech_Actors_01-24.zip` from Zenodo only if missing, verifies size and MD5 before extracting into `data/raw/RAVDESS/Audio_Speech_Actors_01-24/`, skips extraction if `.wav` files already exist, and writes the canonical manifest (`data/metadata/ravdess_speech_manifest.csv`) and validation summary (`data/metadata/ravdess_validation_report.json`). See `data/README.md` and `docs/DATASET_CARD.md` for full details and findings (including the 1 exact duplicate inside `Actor_07` and the 5 stereo files).
 
 ## Testing and linting
 
@@ -172,9 +188,9 @@ CI runs these exact checks on pushes and pull requests to `main` using Python `3
 ## Roadmap
 
 - [x] Phase 1: Project foundation, package structure, CI, architecture, and design system
-- [ ] Phase 2: Dataset acquisition, licence verification, integrity checks, and metadata indexing
-- [ ] Phase 3: Exploratory data analysis and speaker-independent split generation
-- [ ] Phase 4: Audio preprocessing and acoustic feature extraction (MFCC and mel spectrograms)
+- [x] Phase 2: Dataset acquisition, licence verification, integrity checks, and metadata indexing
+- [ ] Phase 3: Audio preprocessing and feature extraction (MFCC and mel spectrograms)
+- [ ] Phase 4: Exploratory data analysis and speaker-independent split generation
 - [ ] Phase 5: Classical ML baselines and evaluation harness
 - [ ] Phase 6: PyTorch CNN and LSTM models, training tracking, and model comparison
 - [ ] Phase 7: Inference layer and interactive Streamlit application
@@ -182,13 +198,15 @@ CI runs these exact checks on pushes and pull requests to `main` using Python `3
 
 ## Dataset attribution and licence
 
-Primary planned dataset: **RAVDESS** (Ryerson Audio-Visual Database of Emotional Speech and Song), speech-only subset.
+Primary dataset: **RAVDESS** (Ryerson Audio-Visual Database of Emotional Speech and Song), speech-only subset (`Audio_Speech_Actors_01-24.zip`).
 
+- Creators: Steven R. Livingstone and Frank A. Russo
 - Citation: Livingstone, S. R., & Russo, F. A. (2018). *The Ryerson Audio-Visual Database of Emotional Speech and Song (RAVDESS): A dynamic, multimodal set of facial and vocal expressions in North American English.* PLoS ONE, 13(5), e0196391. https://doi.org/10.1371/journal.pone.0196391
-- Canonical Zenodo record: https://zenodo.org/records/1188976 (`10.5281/zenodo.1188976`)
-- Licensing note: academic/research use is permitted with attribution, while commercial licensing is handled separately by the creators. Exact Creative Commons and redistribution terms on the Zenodo record must be verified directly before downloading in Phase 2. Do not redistribute dataset files via GitHub.
+- Official Zenodo record: https://zenodo.org/records/1188976 (`10.5281/zenodo.1188976`)
+- Official dataset page: https://smartlaboratory.org/resources/speech-song-database-ravdess/
+- Licence (verified via Zenodo API metadata): **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)**. Attribution is required, commercial use is prohibited without a separate licence, and distributed adaptations must use the same licence. Do not redistribute dataset files via GitHub, and review licence implications before any public deployment or model-weight redistribution.
 
-Secondary datasets under consideration (TESS, EMO-DB) remain deferred until their label alignment and licensing terms are verified.
+Secondary datasets (`TESS`, `EMO-DB`) are not downloaded and remain optional future external evaluation corpora pending label-mapping, language, and domain-compatibility analysis.
 
 ## Limitations and responsible use
 

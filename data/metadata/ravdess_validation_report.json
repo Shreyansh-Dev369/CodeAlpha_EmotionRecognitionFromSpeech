@@ -1,0 +1,134 @@
+{
+  "dataset_name": "RAVDESS (Ryerson Audio-Visual Database of Emotional Speech and Song) \u2014 Speech-Only",
+  "source_url": "https://zenodo.org/records/1188976",
+  "official_info_url": "https://smartlaboratory.org/resources/speech-song-database-ravdess/",
+  "publication_doi": "https://doi.org/10.1371/journal.pone.0196391",
+  "license": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)",
+  "archive_verification": {
+    "exists": true,
+    "archive_relative_path": "data/raw/RAVDESS/Audio_Speech_Actors_01-24.zip",
+    "size_bytes": 208468073,
+    "md5_hex": "bc696df654c87fed845eb13823edef8a",
+    "expected_size_bytes": 208468073,
+    "expected_md5": "bc696df654c87fed845eb13823edef8a",
+    "size_matches": true,
+    "md5_matches": true,
+    "zip_readable": true,
+    "member_count": 1440,
+    "wav_member_count": 1440,
+    "unexpected_members": [],
+    "errors": []
+  },
+  "total_discovered_recordings": 1440,
+  "total_valid_recordings": 1439,
+  "total_invalid_recordings": 1,
+  "num_actors": 24,
+  "recordings_per_actor": {
+    "01": 60,
+    "02": 60,
+    "03": 60,
+    "04": 60,
+    "05": 60,
+    "06": 60,
+    "07": 59,
+    "08": 60,
+    "09": 60,
+    "10": 60,
+    "11": 60,
+    "12": 60,
+    "13": 60,
+    "14": 60,
+    "15": 60,
+    "16": 60,
+    "17": 60,
+    "18": 60,
+    "19": 60,
+    "20": 60,
+    "21": 60,
+    "22": 60,
+    "23": 60,
+    "24": 60
+  },
+  "emotion_distribution": {
+    "neutral": 96,
+    "calm": 192,
+    "happy": 191,
+    "sad": 192,
+    "angry": 192,
+    "fearful": 192,
+    "disgust": 192,
+    "surprised": 192
+  },
+  "intensity_distribution": {
+    "01": 767,
+    "02": 672
+  },
+  "audio_format_distribution": {
+    "WAV_NONE": 1439
+  },
+  "sample_rate_distribution": {
+    "48000": 1439
+  },
+  "channel_distribution": {
+    "1": 1434,
+    "2": 5
+  },
+  "bit_depth_distribution": {
+    "16-bit": 1439
+  },
+  "duration_summary": {
+    "count": 1439,
+    "min_seconds": 2.936271,
+    "max_seconds": 5.271937,
+    "mean_seconds": 3.700871,
+    "median_seconds": 3.670333,
+    "std_seconds": 0.336584,
+    "total_seconds": 5325.55386
+  },
+  "amplitude_summary": {
+    "silent_file_count": 0,
+    "silent_files": [],
+    "clipped_file_count": 0,
+    "clipped_files": [],
+    "min_peak_amplitude": 0.006134,
+    "max_peak_amplitude": 0.999146,
+    "mean_peak_amplitude": 0.17843
+  },
+  "duplicate_findings": {
+    "duplicate_group_count": 1,
+    "duplicate_groups": [
+      {
+        "sha256": "ad066a1993793b79c21a8c77e6d4b7dc67dd7d9053efa77e1844491e3681071c",
+        "files": [
+          "data/raw/RAVDESS/Audio_Speech_Actors_01-24/Actor_07/03-01-03-01-02-01-07.wav",
+          "data/raw/RAVDESS/Audio_Speech_Actors_01-24/Actor_07/03-01-03-01-02-02-07.wav"
+        ]
+      }
+    ]
+  },
+  "corrupted_file_findings": {
+    "corrupted_file_count": 0,
+    "corrupted_files": []
+  },
+  "invalid_records": [
+    {
+      "relative_path": "data/raw/RAVDESS/Audio_Speech_Actors_01-24/Actor_07/03-01-03-01-02-02-07.wav",
+      "reason": "duplicate_file"
+    }
+  ],
+  "completeness_checks": {
+    "expected_total_recordings": 1440,
+    "total_matches_expected": false,
+    "expected_actor_count": 24,
+    "actors_complete": true,
+    "missing_actors": [],
+    "unexpected_actors": [],
+    "expected_recordings_per_actor": 60,
+    "all_actors_have_expected_count": false,
+    "expected_emotion_count": 8,
+    "all_emotions_present": true,
+    "missing_emotions": []
+  },
+  "validation_timestamp_utc": "2026-12-26T22:43:46.178777+00:00",
+  "validation_status": "failed"
+}
