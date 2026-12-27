@@ -152,11 +152,13 @@ class SpeechSensePredictor:
         self,
         processed: ProcessedAudio,
         source_name: str,
-    ) -> AudioPredictionResult:
+        extracted: Any | None = None,
+    ) -> tuple[AudioPredictionResult, Any]:
         active = processed.waveform[: processed.valid_sample_count]
         peak, rms = _validate_non_silent_audio(active, self.min_peak_amplitude)
 
-        extracted = extract_features_from_processed(processed, self.feature_config)
+        if extracted is None:
+            extracted = extract_features_from_processed(processed, self.feature_config)
         vec = np.asarray(extracted.mfcc_summary, dtype=np.float32)
         if vec.ndim != 1 or vec.shape[0] != self.feature_dimension:
             raise ModelingError(
@@ -189,7 +191,7 @@ class SpeechSensePredictor:
         }
         model_confidence = round(float(aligned[pred_idx]), 6)
 
-        return AudioPredictionResult(
+        result = AudioPredictionResult(
             source_name=source_name,
             predicted_code=pred_code,
             predicted_label=pred_label,
@@ -221,12 +223,14 @@ class SpeechSensePredictor:
             },
             disclaimer=RESPONSIBLE_USE_DISCLAIMER,
         )
+        return result, extracted
 
     def predict_audio_file(self, audio_path: Path | str) -> AudioPredictionResult:
         """Validate, preprocess, extract MFCC summary, and predict emotion from an audio file."""
         path = Path(audio_path)
         processed = preprocess_audio(path, self.feature_config.audio)
-        return self._predict_processed(processed, source_name=path.name)
+        result, _ = self._predict_processed(processed, source_name=path.name)
+        return result
 
     def predict_waveform(
         self,
@@ -236,4 +240,16 @@ class SpeechSensePredictor:
     ) -> AudioPredictionResult:
         """Validate, preprocess, extract MFCC summary, and predict from an in-memory waveform."""
         processed = preprocess_waveform(waveform, sample_rate, self.feature_config.audio)
-        return self._predict_processed(processed, source_name=source_name)
+        result, _ = self._predict_processed(processed, source_name=source_name)
+        return result
+
+    def analyze_waveform(
+        self,
+        waveform: np.ndarray,
+        sample_rate: int,
+        source_name: str = "<in_memory>",
+    ) -> tuple[AudioPredictionResult, ProcessedAudio, Any]:
+        """Run single-pass preprocessing, feature extraction, and prediction for UI diagnostics."""
+        processed = preprocess_waveform(waveform, sample_rate, self.feature_config.audio)
+        result, extracted = self._predict_processed(processed, source_name=source_name)
+        return result, processed, extracted
