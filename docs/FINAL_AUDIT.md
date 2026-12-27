@@ -73,7 +73,7 @@ SpeechSense passed code quality, ML integrity, application functionality, CPU in
 
 ## 4. Repository hygiene
 
-- `.gitignore` excludes raw audio (`*.wav`, `*.flac`, `*.ogg`, `*.mp3`, etc.), archives (`*.zip`), `data/raw/*`, `data/interim/*`, `data/processed/*`, `data/external/*`, `artifacts/*`, model binaries (`*.pt`, `*.pth`, `*.ckpt`, `*.onnx`, `*.joblib`, `*.pkl`), caches, `.venv/`, and `.env*`.
+- `.gitignore` excludes raw audio (`*.wav`, `*.flac`, `*.ogg`, `*.mp3`, etc.), archives (`*.zip`), `data/raw/*`, `data/interim/*`, `data/processed/*`, `data/external/*`, `artifacts/*` (except `.gitkeep` and the two verified deployment files `artifacts/final_model/model.joblib` + `artifacts/final_model/model_manifest.json`), intermediate model binaries (`*.pt`, `*.pth`, `*.ckpt`, `*.onnx`, `*.pkl`, baseline `*.joblib`), caches, `.venv/`, and `.env*`.
 - **Duplicate local artifact note**: `artifacts/baselines/selected_baseline_model.joblib` and `artifacts/final_model/model.joblib` are byte-identical (`1,332,009` bytes, SHA-256 `57e874f3ad37c71746acdab2cda2473cf93a52b4046b3a44312431f5d2933f3b`). Both are gitignored locally; left intact to preserve Phase 4 and Phase 6 outputs.
 - **No dataset files or raw audio committed**; only safe relative-path manifests and JSON summaries live under `data/metadata/`.
 - **Low host disk note**: `C:` had `0.08 GB` free during audit (`D:` had `43.28 GB` free), so temporary test outputs were redirected to `D:` and removed afterward.

@@ -92,8 +92,8 @@ CI must never download datasets or run model training.
 ## Dataset and artifact hygiene
 
 - Never commit `.wav`, `.mp3`, `.flac`, `.ogg`, `.m4a`, or other audio files.
-- Never commit anything under `data/raw/`, `data/processed/`, `data/external/`, or `artifacts/` (except `.gitkeep` markers).
-- Never commit model checkpoints (`*.pt`, `*.pth`, `*.ckpt`, `*.onnx`, `*.joblib`, `*.pkl`).
+- Never commit anything under `data/raw/`, `data/processed/`, `data/external/`, or `artifacts/` — except `.gitkeep` markers and the two verified final inference files (`artifacts/final_model/model.joblib` and `artifacts/final_model/model_manifest.json`, allowed by `.gitignore`).
+- Never commit intermediate training checkpoints (`*.pt`, `*.pth`, `*.ckpt`, `*.onnx`, `*.pkl`, or baseline duplicate `*.joblib`).
 - Inspect `git status` and `git diff --cached` before every commit.
 
 ## Git workflow

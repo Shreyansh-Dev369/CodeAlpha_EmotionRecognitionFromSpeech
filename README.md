@@ -133,7 +133,7 @@ Full breakdown and safety probes: [docs/FINAL_EVALUATION.md](docs/FINAL_EVALUATI
 ├── .streamlit/config.toml        # Dark theme, 10 MB upload cap, telemetry off
 ├── .python-version               # 3.12 baseline
 ├── app/                          # Streamlit UI, validation, service, plots, theme
-├── artifacts/                    # Gitignored model weights & plots
+├── artifacts/final_model/        # Tracked inference bundle (model.joblib + model_manifest.json; rest ignored)
 ├── data/
 │   ├── README.md
 │   ├── raw/                      # Gitignored RAVDESS archive & WAVs
@@ -183,7 +183,7 @@ On Debian/Ubuntu Linux, ensure `libsndfile1` is installed (`sudo apt-get install
 
 ### Reproducing the data and packaged model locally
 
-Raw audio and model binaries are gitignored. To reproduce `artifacts/final_model/` from scratch:
+`artifacts/final_model/model.joblib` (`1.33 MB`) and `artifacts/final_model/model_manifest.json` (`7.1 KB`) are already included in this repository under a narrow `.gitignore` exception (CC BY-NC-SA 4.0 non-commercial educational use) so the app runs immediately after cloning. To reproduce them from scratch (raw audio stays gitignored):
 
 ```bash
 python scripts/validate_ravdess.py --download --extract
@@ -218,7 +218,7 @@ On Windows machines with restricted temp-directory permissions, pass `--basetemp
 
 **Not yet publicly deployed.** Streamlit Community Cloud is the recommended target (measured peak RSS `~297.5 MB` vs `~1 GB` limit; `1.33 MB` model artifact; CPU-only `~24–30 ms` warm inference). Hugging Face Spaces (Docker) is documented as the fallback.
 
-No public URL is listed here because dashboard authorization and final model-artifact hosting (committing the `1.34 MB` bundle under CC BY-NC-SA 4.0 vs external release hosting) remain pending manual steps. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the complete assessment and ordered deployment instructions.
+No public URL is listed in this README until the deployed Streamlit Community Cloud app is rebooted and verified end-to-end. The required `1.34 MB` inference bundle is now committed under `artifacts/final_model/`; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for deployment settings and the verification checklist.
 
 ## Limitations and responsible use
 

@@ -28,12 +28,16 @@ Concise handoff log to avoid rediscovering repository state between phases.
 - CPU inference smoke test (`Actor_14/03-01-01-01-01-01-14.wav`) → `neutral [01]` (`0.346337`), deterministic repeat match, load `72.3 ms`, cold `761.59 ms`, warm `23.53 ms`.
 - Security/CVE scanners (`pip-audit`/`safety`/`bandit`) were **not installed** locally; not executed.
 
+### Post-release fix — Track final inference bundle for Streamlit Cloud
+
+- Live Streamlit deployment reported `MODEL MISSING` because `artifacts/final_model/model.joblib` and `artifacts/final_model/model_manifest.json` were excluded by `.gitignore`.
+- Added narrow `.gitignore` exceptions allowing **only** those two verified files (`1.34 MB` total; SHA-256 `57e874f3ad37c71746acdab2cda2473cf93a52b4046b3a44312431f5d2933f3b` and `dd0a7c985a5363e42be647a4f60f7ff08af27930af3789bd9c2df6e2e53561af`; CC BY-NC-SA 4.0 non-commercial educational attribution). All other artifacts, datasets, and checkpoints remain ignored.
+
 ### Remaining manual steps
 
-1. Choose model-artifact hosting strategy in `docs/DEPLOYMENT.md` Section 5 (commit the `1.34 MB` bundle with CC BY-NC-SA 4.0 review vs external SHA-256-verified release host).
-2. Connect `Shreyansh-Dev369/CodeAlpha_EmotionRecognitionFromSpeech` (`main`, `app/streamlit_app.py`) on Streamlit Community Cloud, select Python `3.13` (or `3.12`), deploy, and run the live post-deploy verification checklist.
-3. Add the verified live URL to `README.md` only after public verification succeeds.
-4. Optional: run `pip-audit -r requirements.txt` and migrate `SVC(probability=True)` to `CalibratedClassifierCV(SVC(), ensemble=False)` before `scikit-learn 1.11`.
+1. Reboot / redeploy the Streamlit Community Cloud app from `main` (Python `3.13` recommended; `3.12` supported).
+2. Run the post-deploy verification checklist in `docs/DEPLOYMENT.md` (valid upload, invalid upload, logs, no disk persistence) and add the verified live URL to `README.md`.
+3. Optional: run `pip-audit -r requirements.txt` and migrate `SVC(probability=True)` to `CalibratedClassifierCV(SVC(), ensemble=False)` before `scikit-learn 1.11`.
 
 ---
 

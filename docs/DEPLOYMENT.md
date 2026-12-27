@@ -2,7 +2,7 @@
 
 This document evaluates hosting options for **SpeechSense** based on the measured application footprint, dependency graph, model artifact size, and RAVDESS dataset licensing.
 
-> **Deployment status**: **Prepared, not yet live.** No Streamlit Community Cloud or Hugging Face Spaces account authorization is connected in this environment, and the `1.33 MB` `model.joblib` artifact remains gitignored by default pending explicit licence/redistribution sign-off. Do not treat SpeechSense as publicly deployed until the live URL is verified end-to-end.
+> **Deployment note**: The verified `1.34 MB` final CPU inference bundle (`artifacts/final_model/model.joblib` and `artifacts/final_model/model_manifest.json`) is now tracked in Git under a narrow `.gitignore` exception (CC BY-NC-SA 4.0 non-commercial educational use, with attribution to Livingstone & Russo, 2018). Raw datasets, intermediate checkpoints, and plots remain gitignored. Live URL verification is still required after Streamlit Community Cloud redeploys.
 
 ## 1. Measured runtime & artifact profile
 
@@ -60,38 +60,25 @@ Measured locally on CPU (Python `3.14.6`, Streamlit `1.69.0`, `librosa 1.1.0`, `
 | `soundfile` | `0.14.0` | `>=3.10` | Paired with `libsndfile1` in `packages.txt` |
 | `streamlit` | `1.69.0` | `>=3.11` | App uses `width="stretch"` (`>=1.50`) |
 
-## 5. Model artifact strategy (action required before public deploy)
+## 5. Model artifact strategy (Option A applied)
 
-`artifacts/final_model/model.joblib` (`1.33 MB`) and `artifacts/final_model/model_manifest.json` (`7.1 KB`) are **currently excluded from Git** by `.gitignore` (`artifacts/*`, `*.joblib`), preserving repository hygiene until redistribution terms are reviewed. Without these two files at `artifacts/final_model/`, the hosted app starts cleanly and displays its `MODEL MISSING` status banner.
+`artifacts/final_model/model.joblib` (`1,332,009` bytes) and `artifacts/final_model/model_manifest.json` (`7,112` bytes) are **tracked in Git** via a narrow `.gitignore` exception at the bottom of `.gitignore`, enabling direct zero-config loading on Streamlit Community Cloud with zero network calls at startup or inference:
 
-Choose **one** strategy before clicking Deploy:
+```gitignore
+!artifacts/final_model/
+artifacts/final_model/*
+!artifacts/final_model/model.joblib
+!artifacts/final_model/model_manifest.json
+```
 
-### Option A — Track only the two final inference files (simplest for Streamlit Cloud)
+All other files under `artifacts/` (plots, baseline duplicate checkpoint, PyTorch `.pt` files, `final_test_report.json`) and any other `*.joblib` files remain ignored.
 
-First confirm your deployment is **non-commercial**, credits Livingstone & Russo (2018), and applies **CC BY-NC-SA 4.0** terms to the distributed weights (RAVDESS requirement). Then:
-
-1. Add narrow exceptions at the **bottom** of `.gitignore`:
-   ```gitignore
-   !artifacts/final_model/
-   artifacts/final_model/*
-   !artifacts/final_model/model.joblib
-   !artifacts/final_model/model_manifest.json
-   ```
-2. Verify the exact files and SHA-256 hashes match Section 1 before staging:
-   ```powershell
-   git add -f artifacts/final_model/model.joblib artifacts/final_model/model_manifest.json
-   git status
-   ```
-3. Commit and push to `origin main`. Total added repository weight is `1.34 MB` (no Git LFS required).
-4. **Warning**: Because `model.joblib` uses Python pickle internally, treat the repository branch as trusted and always verify `scikit-learn` / `numpy` compatibility on the deployed Python version.
-
-### Option B — External immutable artifact host (keeps Git pickle-free)
-
-Upload `model.joblib` and `model_manifest.json` to a GitHub Release asset or a CC BY-NC-SA 4.0 Hugging Face Hub repo, and extend `app/service.py` to fetch them once into a cache directory with mandatory **SHA-256 verification** matching Section 1 before calling `joblib.load()`. Note that Option B introduces one-time network access at container startup (still zero network access during audio inference).
+- **Security & integrity**: Verify the SHA-256 hashes in Section 1 before updating the committed artifact. Because `model.joblib` uses Python pickle internally, accept updates only from trusted training runs.
+- **Licence notice**: This bundle is trained on RAVDESS (`CC BY-NC-SA 4.0`) for non-commercial educational demonstration with attribution to Livingstone & Russo (2018). If you later need to remove pickle binaries from Git, switch to an external SHA-256-verified release host (GitHub Releases or a CC BY-NC-SA 4.0 Hugging Face Hub repo).
 
 ## 6. Ordered manual deployment steps — Streamlit Community Cloud
 
-1. Complete **Option A** (or Option B) in Section 5 so the deployed host can access `artifacts/final_model/`.
+1. Verified complete: `artifacts/final_model/model.joblib` and `artifacts/final_model/model_manifest.json` are tracked in `origin main` (Section 5).
 2. Confirm `origin main` is up to date at `https://github.com/Shreyansh-Dev369/CodeAlpha_EmotionRecognitionFromSpeech`.
 3. Sign in to [share.streamlit.io](https://share.streamlit.io/) with the GitHub account owning the repository.
 4. Click **Create app** → **Deploy a public app from GitHub** and enter:
