@@ -10,11 +10,12 @@ Build a reproducible, CPU-friendly Python pipeline and interactive Streamlit app
 
 ## Current status
 
-Phases 1–6 are complete locally on branch `main` (Streamlit UI and deployment pending Phase 7–8).
+Phases 1–7 are complete locally on branch `main` (deployment and final release validation remain for Phase 8).
 
 - **Data & features**: `1,439` valid unique RAVDESS speech clips (`24` actors; `1` duplicate excluded), cached as Log-Mel `(64, 474)`, sequential MFCC `(40, 474)`, and masked classical `mfcc_summary` `(160,)` (`config_fingerprint=652f7f8bc59f363e`).
 - **Speaker-independent split**: `data/metadata/speaker_independent_split.csv` (`split_id=c9cccf86a5bb`, `0` actor overlap: `16` train / `4` val / `4` test actors).
 - **Selected model**: `svm_rbf_c1_scale_bal` (`StandardScaler` + RBF `SVC`, `1.33 MB` gitignored local artifact), selected strictly on validation Macro F1 before single-pass test evaluation.
+- **Interactive web app**: editorial dark-laboratory Streamlit workspace (`app/streamlit_app.py`) with in-memory WAV/FLAC/OGG validation (`≤ 10 MB`, `≤ 5.5 s`), playback, real waveform and Log-Mel spectrogram plots, 8-class uncalibrated score chart & table, responsible-use framing, and `Model & Limitations` overview. See `docs/USER_GUIDE.md`.
 - **Verified results** (experimental studio-acted speech only — see `docs/FINAL_EVALUATION.md` and `docs/MODEL_CARD.md`):
 
 | Model | Val Macro F1 | Val Bal Acc | Val OvR AUC | Test Macro F1 | Test Bal Acc |
@@ -166,11 +167,14 @@ Runtime configuration is read from environment variables by `speechsense.config.
 
 Relative path overrides resolve against `project_root`, not the shell's current working directory.
 
-Once Streamlit is installed, the Phase 1 status shell can be launched with:
+Once Streamlit and the packaged final model (`artifacts/final_model/`) are present locally, launch the SpeechSense web application with:
 
-```bash
-streamlit run app/streamlit_app.py
+```powershell
+$env:PYTHONPATH = "src"
+.\.venv\Scripts\python.exe -m streamlit run app/streamlit_app.py
 ```
+
+See `docs/USER_GUIDE.md` for supported formats (`WAV` primary, `FLAC`, `OGG`; max `10 MB`, max `5.5 s`), troubleshooting, and responsible-use guidance.
 
 ## Dataset preparation
 
@@ -202,8 +206,8 @@ CI runs these exact checks on pushes and pull requests to `main` using Python `3
 - [x] Phase 4: Speaker-independent splitting and classical ML baselines (`docs/BASELINE_EXPERIMENTS.md`)
 - [x] Phase 5: PyTorch CNN and LSTM models (`docs/DEEP_LEARNING_EXPERIMENTS.md`)
 - [x] Phase 6: Final comparison, single-pass held-out test evaluation, model card & inference package (`docs/FINAL_EVALUATION.md`, `docs/MODEL_CARD.md`)
-- [ ] Phase 7: Interactive Streamlit application
-- [ ] Phase 8: Final QA, packaging, documentation polish, and presentation
+- [x] Phase 7: Interactive Streamlit audio laboratory application (`app/`, `docs/USER_GUIDE.md`)
+- [ ] Phase 8: Deployment, final QA, packaging, and release validation
 
 ## Dataset attribution and licence
 

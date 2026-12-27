@@ -59,7 +59,46 @@ Local environment note: default `pytest` `tmp_path` failed with `PermissionError
 
 ### Exact next phase
 
-**Prompt 07/08 — Interactive Streamlit application** consuming `SpeechSensePredictor` (`src/speechsense/inference/pipeline.py`) and `artifacts/final_model/` (`model.joblib` + `model_manifest.json`) following `docs/DESIGN_SYSTEM.md`.
+**Prompt 08/08 — Final QA, packaging, deployment readiness, and presentation polish**.
+
+---
+
+## Phase 7 — Interactive Streamlit Audio Laboratory Application
+
+**Status**: Complete locally (live visual QA verified on desktop `1280×800` and mobile `390×844`; server stopped after QA; not deployed). Remote push still pending GitHub `origin` remote.
+
+### Completed work
+
+- Added editorial dark-laboratory Streamlit theme (`.streamlit/config.toml`, `app/theme.py`) strictly following `docs/DESIGN_SYSTEM.md` (`#0F1214` / `#161A1D` / `#ECE7DC` / `#C6E05E`, `IBM Plex Sans` + `IBM Plex Mono`, hairline rules, `<= 4px` radii, responsive `< 900px` collapse, `prefers-reduced-motion`).
+- Separated app modules cleanly:
+  - `app/validation.py`: in-memory `.wav` (primary), `.flac`, `.ogg` validation (`<= 10 MB`, `<= 5.5 s`, silence `< 1e-5` peak, decode/NaN safety, zero disk persistence, SHA-256 fingerprint).
+  - `app/service.py`: cached `SpeechSensePredictor` loader, single-pass `analyze_uploaded_audio()` (`analyze_waveform()` added to `src/speechsense/inference/pipeline.py`), low-margin ambiguity note builder.
+  - `app/visualizations.py`: real dark-laboratory Matplotlib plots (waveform envelope, fixed-reference `magma` Log-Mel spectrogram, ranked 8-class uncalibrated score distribution).
+  - `app/components.py`: reusable UI blocks (`_render_html()` single-line sanitizer avoiding CommonMark code-block parsing, header, empty state, metadata grid, prediction readout, score table, signal plots, technical details expander, `Model & Limitations` page, always-visible responsible-use disclaimer).
+  - `app/streamlit_app.py`: lazy-import entrypoint (keeps CI zero-dependency), session state keyed by SHA-256 (no duplicate inference; preserved across tab switches), explicit `Replace or remove audio` reset.
+- Installed `streamlit 1.69.0` into repository `.venv` on `D:` (temp/cache redirected to `D:`).
+
+### Visual QA issues found & fixed
+
+1. Multi-line indented HTML in `st.markdown` triggered CommonMark `<pre>` code-block parsing on the header (causing mobile overflow) → fixed with single-line `_render_html()`.
+2. Broad `footer { visibility: hidden; }` hid `.ss-disclaimer` → scoped to `footer:not(.ss-disclaimer)` and switched notice to `<div class="ss-disclaimer" role="contentinfo">`.
+3. Switching `Model & Limitations` → `Analyze Audio` wiped uploader state → preserved active upload/bundle in `st.session_state` until explicitly cleared.
+4. Fixed Streamlit `2.75rem` toolbar overlapped mobile `h1` → raised `.block-container` top padding (`3.25rem` desktop, `3.6rem` mobile) and hid Streamlit's `Deploy` button.
+
+### Live QA smoke observation
+
+- Tested with real held-out clip `Actor_14/03-01-05-01-01-01-14.wav` (`3.60 s`, `48 kHz`, mono, `397.4 KB`, `PCM_16`): predicted `Surprised [08]` (`87.4%`, warm CPU `36.7 ms` / cold `1,484.8 ms`, `311` active STFT frames), demonstrating the real Phase 6 `angry → surprised` confusion and uncalibrated confidence pattern. Verified header clearance, zero mobile horizontal overflow, and visible responsible-use notice.
+
+### Docs, tests & commits (Phase 7)
+
+- Added `docs/USER_GUIDE.md`, `tests/test_streamlit_app.py`, updated `README.md`.
+- `ruff format --check .` → `61 files already formatted` (exit 0)
+- `ruff check .` → `All checks passed!` (exit 0)
+- `pytest tests/test_streamlit_app.py tests/test_final_inference.py tests/test_project_structure.py -v` → `27 passed, 52 warnings in 6.62s` (exit 0; warnings are sklearn 1.9 `SVC(probability=True)` and joblib/NumPy 2.5 `array.shape`)
+- Commit 1: `14696532c10ea0f41c63cae6b2c592beb8bdf38b` (`feat: build SpeechSense audio analysis interface`)
+- Commit 2: `397488ff16099831d9c972a20eafdc66bfa6a15f` (`feat: integrate interactive audio prediction workflow`)
+- Commit 3: `docs: add SpeechSense application user guide` (contains this update; hash reported in completion summary)
+- Remote / push status: **no `origin` remote configured**; not pushed.
 
 ---
 
