@@ -90,7 +90,7 @@ def plot_training_curves(
         y=0.99,
     )
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.tight_layout(rect=[0, 0, 1, 0.94])
+    fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.94))
     fig.savefig(output_path, facecolor=LIGHT_BG)
     plt.close(fig)
     return output_path

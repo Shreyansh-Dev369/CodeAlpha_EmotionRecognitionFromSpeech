@@ -198,7 +198,6 @@ def _plot_final_val_comparison(
     ax.legend(frameon=False, loc="lower right", fontsize=8.2)
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
     fig.tight_layout()
     fig.savefig(output_path, facecolor=LIGHT_BG)
     plt.close(fig)

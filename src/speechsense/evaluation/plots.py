@@ -317,7 +317,7 @@ def plot_per_class_metrics_comparison(
         y=0.99,
     )
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.tight_layout(rect=[0, 0, 1, 0.95])
+    fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.95))
     fig.savefig(output_path, facecolor=LIGHT_BG)
     plt.close(fig)
     return output_path

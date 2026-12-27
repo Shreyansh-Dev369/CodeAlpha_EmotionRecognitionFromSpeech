@@ -99,7 +99,7 @@ def build_log_mel_figure(
         active,
         origin="lower",
         aspect="auto",
-        extent=[0.0, max(duration_s, 0.1), 0, n_mels],
+        extent=(0.0, max(duration_s, 0.1), 0.0, float(n_mels)),
         cmap="magma",
         vmin=vmin,
         vmax=vmax,
@@ -125,8 +125,7 @@ def build_confidence_bar_figure(
     predicted_label: str,
 ) -> plt.Figure:
     """Horizontal bar distribution of uncalibrated model scores for all 8 emotion classes."""
-    _apply_style = _apply_dark_style
-    _apply_style()
+    _apply_dark_style()
     ordered = sorted(class_scores.items(), key=lambda kv: kv[1])
     labels = [name.capitalize() for name, _ in ordered]
     scores = [float(val) for _, val in ordered]

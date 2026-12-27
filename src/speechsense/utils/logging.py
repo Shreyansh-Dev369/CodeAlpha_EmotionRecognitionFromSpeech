@@ -30,7 +30,7 @@ def configure_logging(level: str = "INFO") -> logging.Logger:
         handler.setFormatter(logging.Formatter(fmt=_FORMAT, datefmt=_DATE_FORMAT))
         logger.addHandler(handler)
     else:
-        for handler in logger.handlers:
-            handler.setLevel(normalized)
+        for existing_handler in logger.handlers:
+            existing_handler.setLevel(normalized)
 
     return logger

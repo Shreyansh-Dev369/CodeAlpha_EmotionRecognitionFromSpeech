@@ -79,7 +79,12 @@ def render_empty_state() -> None:
 
 def render_audio_metadata(upload: ValidatedAudioUpload) -> None:
     """Render concise tabular metadata for the active uploaded recording."""
-    ch_text = "Mono (1 ch)" if upload.channels == 1 else f"Stereo ({upload.channels} ch → mono)"
+    if upload.channels == 1:
+        ch_text = "Mono (1 ch)"
+    elif upload.channels == 2:
+        ch_text = "Stereo (2 ch → mono)"
+    else:
+        ch_text = f"Multi-channel ({upload.channels} ch → mono)"
     safe_name = html.escape(upload.filename)
     size_text = html.escape(format_file_size(upload.file_size_bytes))
     _render_html(
@@ -135,11 +140,11 @@ def render_prediction_and_visuals(bundle: AnalysisBundle) -> None:
         )
 
     fig_scores = build_confidence_bar_figure(pred.class_scores, pred.predicted_label)
-    st.pyplot(fig_scores, use_container_width=True)
+    st.pyplot(fig_scores, width="stretch")
     plt.close(fig_scores)
     st.caption(
         "Figure: Uncalibrated model scores across all eight RAVDESS categories "
-        "(pairwise Platt scaling from the selected RBF SVM). Score sums to 100%, "
+        "(pairwise Platt scaling from the selected RBF SVM). Scores sum to 100%, "
         "not the probability that a speaker genuinely feels that emotion."
     )
 
@@ -158,7 +163,7 @@ def render_prediction_and_visuals(bundle: AnalysisBundle) -> None:
             for idx, ref in enumerate(pred.model_metadata["emotion_labels"])
             if ref == label
         ]
-        st.dataframe(rows, hide_index=True, use_container_width=True)
+        st.dataframe(rows, hide_index=True, width="stretch")
 
     _render_html('<p class="ss-panel-label" style="margin-top:0.85rem;">Signal Analysis</p>')
     fig_wav = build_waveform_figure(
@@ -166,7 +171,7 @@ def render_prediction_and_visuals(bundle: AnalysisBundle) -> None:
         sample_rate=bundle.processed.sample_rate,
         valid_sample_count=bundle.processed.valid_sample_count,
     )
-    st.pyplot(fig_wav, use_container_width=True)
+    st.pyplot(fig_wav, width="stretch")
     plt.close(fig_wav)
 
     fig_mel = build_log_mel_figure(
@@ -175,7 +180,7 @@ def render_prediction_and_visuals(bundle: AnalysisBundle) -> None:
         sample_rate=bundle.processed.sample_rate,
         hop_length=bundle.hop_length,
     )
-    st.pyplot(fig_mel, use_container_width=True)
+    st.pyplot(fig_mel, width="stretch")
     plt.close(fig_mel)
     st.caption(
         f"Preprocessed at {bundle.processed.sample_rate:,} Hz mono · "
@@ -244,7 +249,7 @@ def render_model_overview_page(
                 reverse=True,
             )
         ]
-        st.dataframe(val_rows, hide_index=True, use_container_width=True)
+        st.dataframe(val_rows, hide_index=True, width="stretch")
 
         tm = eval_summary["selected_test_metrics"]
         cal = eval_summary["test_calibration_diagnostics"]
