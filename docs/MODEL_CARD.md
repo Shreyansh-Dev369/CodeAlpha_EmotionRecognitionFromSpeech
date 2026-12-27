@@ -4,17 +4,17 @@
 
 - **Name**: `svm_rbf_c1_scale_bal` (selected SpeechSense v0.1 experimental model)
 - **Type**: Scikit-learn `Pipeline` (`StandardScaler` + `SVC(kernel="rbf", C=1.0, gamma="scale", class_weight="balanced", probability=True)`)
-- **Artifact**: `artifacts/final_model/model.joblib` (`1,332,009` bytes, gitignored; Joblib/pickle-based — load only trusted local copies)
-- **Manifest**: `artifacts/final_model/model_manifest.json`
+- **Artifact**: `artifacts/final_model/model.joblib` (`1,332,009` bytes, gitignored; SHA-256 `57e874f3ad37c71746acdab2cda2473cf93a52b4046b3a44312431f5d2933f3b`; Joblib/pickle-based — load only trusted local copies)
+- **Manifest**: `artifacts/final_model/model_manifest.json` (`7,112` bytes, gitignored; SHA-256 `dd0a7c985a5363e42be647a4f60f7ff08af27930af3789bd9c2df6e2e53561af`)
 - **Input representation**: `160`-dim masked MFCC summary vector derived from mono `22,050 Hz` audio padded up to `5.5 s` (`40` MFCCs × `{mean, std, delta_mean, delta_std}`, `config_fingerprint = 652f7f8bc59f363e`)
 - **Output classes** (`8`, RAVDESS order): `01 neutral`, `02 calm`, `03 happy`, `04 sad`, `05 angry`, `06 fearful`, `07 disgust`, `08 surprised`
 - **Training split**: `split_id = c9cccf86a5bb` (`16` training actors, `n = 959` utterances; `4` validation actors, `n = 240`; `4` held-out test actors, `n = 240`)
-- **Runtime**: CPU-only (`~95 ms` warm single-clip inference on local CPU after librosa/numba warmup); no GPU or PyTorch required.
+- **Runtime**: CPU-only (`~24–30 ms` warm / `~760–810 ms` cold single-clip inference on local CPU after librosa/numba warmup); peak app RSS `~297.5 MB`; no GPU or PyTorch required. Requires `scikit-learn>=1.5,<1.11` (`SVC(probability=True)` deprecated in `1.9` for removal in `1.11`).
 
 ## Intended use
 
 - Educational and portfolio demonstration of reproducible speaker-independent speech emotion recognition (`SER`) pipelines.
-- Interactive acoustic pattern exploration in the upcoming local Streamlit demo (Phase 7).
+- Interactive acoustic pattern exploration in the SpeechSense Streamlit audio laboratory (`app/streamlit_app.py`).
 
 ## Prohibited / out-of-scope uses
 

@@ -2,6 +2,41 @@
 
 Concise handoff log to avoid rediscovering repository state between phases.
 
+## Phase 8 — Final Engineering Audit, Documentation & Deployment Readiness
+
+**Status**: Complete locally (target remote: `https://github.com/Shreyansh-Dev369/CodeAlpha_EmotionRecognitionFromSpeech`, branch `main`). **Public Streamlit deployment remains pending manual account authorization and model-artifact redistribution choice** (see `docs/DEPLOYMENT.md`).
+
+### Completed work
+
+- Audited complete repository (code quality, ML integrity, app flows, security, dependencies, git history, and PII/path hygiene); documented in `docs/FINAL_AUDIT.md`.
+- Fixed real audit defects without speculative refactoring:
+  - `app/streamlit_app.py`: added `_ensure_src_on_path()` so `streamlit run app/streamlit_app.py` works without `PYTHONPATH=src` on hosting platforms; called `st.cache_resource` on module-level `load_predictor_uncached`; added pre-read upload `size` check; migrated `use_container_width=True` → `width="stretch"`.
+  - `app/components.py`: migrated `use_container_width=True` → `width="stretch"`; fixed caption grammar (`"Scores sum to 100%"`); distinguished `Mono`, `Stereo`, and `Multi-channel (>2 ch)`.
+  - `app/visualizations.py`, `src/speechsense/utils/logging.py`, `src/speechsense/evaluation/{plots,deep_plots}.py`, `scripts/run_final_evaluation.py`: removed duplicate `mkdir`, removed dead `_apply_style` alias, fixed tuple `extent`/`rect` args and shadowed loop variable (`mypy` passes cleanly on all 5 edited files).
+  - `requirements.txt` & `pyproject.toml`: pinned `scikit-learn>=1.5,<1.11` and `streamlit>=1.50`.
+  - Added `packages.txt` (`libsndfile1`) for Debian/Ubuntu deployments.
+  - Redacted local Windows username from Phase 1 note in `docs/PROJECT_PROGRESS.md`.
+- Finalized portfolio documentation: rewrote `README.md` (all 16 sections, Mermaid diagram, validation vs test metrics cleanly separated, honest screenshot/deploy status), refreshed `docs/ARCHITECTURE.md`, `data/README.md`, `docs/DEVELOPMENT.md`, `docs/MODEL_CARD.md`, and added `docs/DEPLOYMENT.md` + `docs/FINAL_AUDIT.md`.
+- Verified deployment footprint: `model.joblib` (`1,332,009` B, SHA-256 `57e874f3ad37c71746acdab2cda2473cf93a52b4046b3a44312431f5d2933f3b`), `model_manifest.json` (`7,112` B), peak app RSS **`297.5 MB`**, cold CPU infer `761.6–810.0 ms`, warm CPU infer `23.5–30.4 ms`. Noted `librosa 1.1.0` requires Python `>=3.13` (`3.12` resolves `0.11.x`).
+
+### Final validation results
+
+- `ruff check .` → `All checks passed!` (exit `0`)
+- `ruff format --check .` → `62 files already formatted` (exit `0`)
+- `pytest --basetemp=".tmp_audit\pytest_final"` → `77 passed, 86 warnings in 7.72s` (exit `0`)
+- Clean-env `AppTest` & headless HTTP check (`PYTHONPATH=""`, port `8507`) → `FINAL_CLEAN_APPTEST_OK`, `/_stcore/health` `200 ok`, `/` `200`, zero `use_container_width` warnings.
+- CPU inference smoke test (`Actor_14/03-01-01-01-01-01-14.wav`) → `neutral [01]` (`0.346337`), deterministic repeat match, load `72.3 ms`, cold `761.59 ms`, warm `23.53 ms`.
+- Security/CVE scanners (`pip-audit`/`safety`/`bandit`) were **not installed** locally; not executed.
+
+### Remaining manual steps
+
+1. Choose model-artifact hosting strategy in `docs/DEPLOYMENT.md` Section 5 (commit the `1.34 MB` bundle with CC BY-NC-SA 4.0 review vs external SHA-256-verified release host).
+2. Connect `Shreyansh-Dev369/CodeAlpha_EmotionRecognitionFromSpeech` (`main`, `app/streamlit_app.py`) on Streamlit Community Cloud, select Python `3.13` (or `3.12`), deploy, and run the live post-deploy verification checklist.
+3. Add the verified live URL to `README.md` only after public verification succeeds.
+4. Optional: run `pip-audit -r requirements.txt` and migrate `SVC(probability=True)` to `CalibratedClassifierCV(SVC(), ensemble=False)` before `scikit-learn 1.11`.
+
+---
+
 ## Phase 1 — Foundation, Architecture & Design Direction
 
 **Status**: Complete (local). Remote push pending GitHub remote configuration.
@@ -34,7 +69,7 @@ Commands executed after formatting:
 - `python -m ruff format --check .` → `16 files already formatted` (exit 0)
 - `python -m pytest -v --basetemp="<scratch>/pytest_tmp"` → `20 passed in 1.51s` (exit 0)
 
-Local environment note: default `pytest` `tmp_path` failed with `PermissionError` on the system temporary directory (`%LOCALAPPDATA%\Temp\pytest-of-SVKM`); passing `--basetemp` to a writable directory resolved it without modifying test code or host permissions.
+Local environment note: default `pytest` `tmp_path` failed with `PermissionError` on the system temporary directory (`%LOCALAPPDATA%\Temp\pytest-of-<user>`); passing `--basetemp` to a writable directory resolved it without modifying test code or host permissions.
 
 ### Git status & commits
 

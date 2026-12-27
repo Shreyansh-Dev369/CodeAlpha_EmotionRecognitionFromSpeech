@@ -4,8 +4,8 @@
 
 - Supported range in `pyproject.toml`: `>=3.11,<3.15`.
 - `.python-version` pins `3.12` as a conservative baseline for GitHub Actions and hosting environments.
-- Phase 1 foundation tests and Ruff checks were validated locally on **Python 3.14.6**.
-- When installing the audio stack on Python 3.14, `numba>=0.63` is required for `librosa` compatibility (encoded via an environment marker in `pyproject.toml` and `requirements.txt`).
+- Phase 1 foundation checks were originally validated locally on **Python 3.14.6**; final audit, full 77-test suite, and Streamlit app verification also ran on **Python 3.14.6**.
+- When installing the audio stack on Python 3.14, `numba>=0.63` is required for `librosa` compatibility (encoded via an environment marker in `pyproject.toml` and `requirements.txt`). Note that `librosa 1.1.0` requires Python `>=3.13`, whereas Python `3.12` resolves `librosa 0.11.x` cleanly.
 
 ## Environment setup
 
@@ -32,7 +32,7 @@ Install only the tier you need:
 pip install -r requirements-dev.txt
 pip install --no-deps -e .
 
-# 2. Audio processing, classical ML, plotting, and Streamlit
+# 2. Audio processing, classical ML (scikit-learn<1.11), plotting, and Streamlit (>=1.50)
 pip install -r requirements.txt
 
 # 3. Optional PyTorch for CNN/LSTM training (CPU wheel by default unless configured otherwise)
@@ -100,4 +100,4 @@ CI must never download datasets or run model training.
 
 - Default branch: `main`.
 - Keep commits scoped to logical milestones using conventional prefixes (`chore:`, `docs:`, `feat:`, `fix:`, `test:`, `refactor:`).
-- Do not push until the `origin` remote is verified to point to `CodeAlpha_EmotionRecognitionFromSpeech`.
+- Do not push until `origin` is verified to point to `https://github.com/Shreyansh-Dev369/CodeAlpha_EmotionRecognitionFromSpeech`.

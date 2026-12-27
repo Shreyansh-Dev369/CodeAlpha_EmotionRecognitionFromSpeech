@@ -1,87 +1,90 @@
 # Architecture
 
-SpeechSense separates configuration, data management, signal processing, feature extraction, modeling, evaluation, inference, and UI code so each stage can be tested on CPU without pulling unrelated dependencies.
+SpeechSense separates configuration, data validation, signal processing, feature extraction, modeling, evaluation, inference, and UI code so each stage runs reproducibly on CPU without pulling unrelated dependencies.
 
-## Implementation boundary
+## Implemented modules
 
-Only the foundation layer (`config`, `exceptions`, `utils`, packaging, CI, minimal `app/streamlit_app.py` stub, and foundation tests) contains executable code today. The remaining subpackages inside `src/speechsense/` exist as empty namespace boundaries with docstrings describing their planned role.
-
-| Responsibility | Module | Status |
+| Responsibility | Module / Path | Status |
 | --- | --- | --- |
-| A. Audio ingestion | `speechsense.data` | Planned (Phase 2) |
-| B. Audio validation | `speechsense.audio` | Planned (Phase 2–4) |
-| C. Audio preprocessing | `speechsense.audio` | Planned (Phase 4) |
-| D. MFCC feature extraction | `speechsense.features` | Planned (Phase 4) |
-| E. Mel spectrogram extraction | `speechsense.features` | Planned (Phase 4) |
-| F. Classical ML baselines | `speechsense.models` | Planned (Phase 5) |
-| G. CNN-based classification | `speechsense.models` | Planned (Phase 6) |
-| H. LSTM-based classification | `speechsense.models` | Planned (Phase 6) |
-| I. Model evaluation | `speechsense.evaluation` | Planned (Phase 5–6) |
-| J. Prediction and inference | `speechsense.inference` | Planned (Phase 7) |
-| K. Interactive application | `app/streamlit_app.py` | Minimal status stub only (Phase 7 for UI) |
+| Configuration & constants | `src/speechsense/config/settings.py` | Complete (stdlib-only) |
+| Exceptions | `src/speechsense/exceptions.py` | Complete |
+| Logging & seeding | `src/speechsense/utils/{logging,reproducibility}.py` | Complete |
+| RAVDESS validation & manifest | `src/speechsense/data/ravdess.py`, `scripts/validate_ravdess.py` | Complete |
+| Speaker-independent splitting | `src/speechsense/data/splits.py` | Complete (`split_id=c9cccf86a5bb`) |
+| Deep learning datasets | `src/speechsense/data/deep_datasets.py` | Complete (train/val only) |
+| Audio preprocessing | `src/speechsense/audio/preprocessing.py` | Complete (CPU, deterministic) |
+| MFCC & Log-Mel extraction | `src/speechsense/features/{config,extractors,cache}.py`, `scripts/extract_features.py` | Complete (`fingerprint=652f7f8bc59f363e`) |
+| Classical ML baselines | `src/speechsense/models/classical.py`, `scripts/run_classical_baselines.py` | Complete (14 candidates) |
+| CNN & LSTM neural models | `src/speechsense/models/{deep,trainer}.py`, `scripts/train_deep_models.py` | Complete (`LogMelCNN`, `MFCCLSTM`) |
+| Metrics, error analysis & plots | `src/speechsense/evaluation/{metrics,plots,deep_plots}.py`, `scripts/run_final_evaluation.py` | Complete (single-pass test) |
+| End-to-end inference | `src/speechsense/inference/{classical,pipeline}.py` | Complete (`SpeechSensePredictor`) |
+| Interactive Streamlit app | `app/{streamlit_app,validation,service,visualizations,components,theme}.py` | Complete (in-memory only) |
 
-## Planned data flow
+## End-to-end data flow
 
 ```mermaid
 flowchart LR
-    Raw["Raw audio (data/raw)"] --> Ingest["Data indexing & validation"]
-    Ingest --> Split["Speaker-independent splits (data/processed)"]
-    Split --> Prep["Audio preprocessing (CPU)"]
-    Prep --> MFCC["MFCC summary & sequences"]
-    Prep --> Mel["Log-mel spectrograms"]
-    MFCC --> Classical["Classical ML baselines (Scikit-learn)"]
-    MFCC --> LSTM["LSTM classifier (PyTorch)"]
-    Mel --> CNN["CNN classifier (PyTorch)"]
-    Classical --> Eval["Evaluation & confusion matrices"]
+    Raw["RAVDESS WAVs (data/raw, gitignored)"] --> Val["Integrity & Hash Validation (ravdess.py)"]
+    Val --> Meta["Canonical Manifest (data/metadata)"]
+    Meta --> Prep["CPU Preprocessing (22.05 kHz, mono, 5.5 s pad)"]
+    Prep --> MFCC["MFCC (40, 474) & Masked Summary (160,)"]
+    Prep --> Mel["Log-Mel Spectrogram (64, 474)"]
+    Meta --> Split["Speaker-Independent Split (actor_id, c9cccf86a5bb)"]
+    Split --> SVM["Classical Baselines (Dummy, RF, RBF SVM)"]
+    Split --> LSTM["MFCCLSTM (PyTorch, stride 2)"]
+    Split --> CNN["LogMelCNN (PyTorch, 4-block 2D)"]
+    MFCC --> SVM
+    MFCC --> LSTM
+    Mel --> CNN
+    SVM --> Eval["Validation Selection -> Single-Pass Test"]
     LSTM --> Eval
     CNN --> Eval
-    Eval --> Artifacts["Saved artifacts & metadata (artifacts/)"]
-    Artifacts --> Infer["Inference interface"]
-    Infer --> App["Streamlit app"]
+    Eval --> Pkg["Final Inference Bundle (artifacts/final_model)"]
+    Pkg --> Infer["SpeechSensePredictor (pipeline.py)"]
+    Infer --> App["Streamlit Audio Laboratory (app/)"]
 ```
 
 ## Dependency tiers
 
-Dependencies are split so CI and non-training workflows remain fast and minimal:
+Dependencies are split so CI, inference, and training remain cleanly isolated:
 
 - **Foundation (zero third-party runtime deps)**: `speechsense.config`, `speechsense.exceptions`, and `speechsense.utils` use only the Python standard library. NumPy and PyTorch are imported lazily inside `set_global_seed()` only when already installed.
-- **Dev (`requirements-dev.txt`, `.[dev]`)**: `pytest` and `ruff`. This is the entire dependency set installed in GitHub Actions.
-- **Core (`requirements.txt`, `.[core]`, `.[app]`)**: `numpy`, `pandas`, `scipy`, `librosa`, `numba` (with Python 3.14 marker `>=0.63`), `soundfile`, `scikit-learn`, `matplotlib`, `joblib`, `pyyaml`, and `streamlit`.
-- **Training extra (`pip install -e ".[train]"`)**: `torch`. Keeping PyTorch separate avoids installing deep learning wheels when only linting, inspecting metadata, or running classical audio workflows.
+- **Dev (`requirements-dev.txt`, `.[dev]`)**: `pytest>=8.0` and `ruff>=0.9`. This is the full set installed in GitHub Actions.
+- **Core & App (`requirements.txt`, `.[core]`, `.[app]`)**: `numpy>=1.26`, `pandas>=2.2`, `scipy>=1.13`, `librosa>=0.11`, `numba>=0.63` (Python `>=3.14` marker), `soundfile>=0.12`, `scikit-learn>=1.5,<1.11`, `matplotlib>=3.9`, `joblib>=1.4`, `pyyaml>=6.0`, and `streamlit>=1.50`.
+- **System audio library (`packages.txt`)**: `libsndfile1` for Debian/Ubuntu deployments (Streamlit Community Cloud, Docker, Hugging Face Spaces).
+- **Training extra (`pip install -e ".[train]"`)**: `torch>=2.4`. PyTorch is not required to run inference or the Streamlit app.
 
-No TensorFlow, database, message broker, or separate REST backend is planned.
+No TensorFlow, database, message broker, or separate REST backend is used.
 
-## Configuration and path handling
+## Configuration, imports, and path handling
 
-- `speechsense.config.settings.Settings` is a frozen dataclass validated on construction (`__post_init__`). Invalid seed values, unknown log levels, unknown device strings, or duplicate/empty label tuples raise `ConfigurationError` (which inherits from `SpeechSenseError` and `ValueError`).
-- `resolve_project_root()` resolves the repository root from `SPEECHSENSE_ROOT` when set (verifying the directory exists), or from `Path(__file__).resolve().parents[3]` otherwise.
-- Relative path overrides in environment variables resolve against `project_root`, ensuring behavior does not depend on the caller's current working directory.
-- Secrets and personal absolute paths are excluded from source code and config defaults.
+- `speechsense.config.settings.Settings` is a frozen dataclass validated in `__post_init__`. Invalid seed values, log levels, device strings, or label tuples raise `ConfigurationError`.
+- `resolve_project_root()` reads `SPEECHSENSE_ROOT` when set (checking it exists), or derives the root from `Path(__file__).resolve().parents[3]`.
+- Relative path environment overrides resolve against `project_root`, keeping behavior independent of the caller's current working directory.
+- `app/streamlit_app.py` inserts the repository root and `src/` onto `sys.path` only when `app` or `speechsense` is not already importable, enabling `streamlit run app/streamlit_app.py` directly on hosting platforms without `PYTHONPATH=src`.
 
-## CPU-first execution
+## Speaker-independent evaluation and leakage prevention
 
-`Settings.device` defaults to `"cpu"`. Audio loading, validation, preprocessing, feature extraction, classical ML baselines, and single-file inference must run on CPU without requiring CUDA or MPS. GPU acceleration will only be optional for PyTorch training runs when explicitly selected via configuration.
+- `actor_id` is stored strictly as metadata in `ravdess_speech_manifest.csv` and `speaker_independent_split.csv`.
+- `assert_no_metadata_features()` rejects any identity or target field from entering `X`.
+- All `24` actors are partitioned into disjoint sets (`16` train / `4` val / `4` test, `0` actor overlap, `split_id=c9cccf86a5bb`).
+- `StandardScaler` (for SVM), inverse-frequency class weights, and per-channel normalization stats (for CNN/LSTM) are fitted strictly on training speakers.
+- Model selection used validation Macro F1 exclusively; the held-out test set (`n=240`) was evaluated exactly once (`test_evaluation_pass_count=1` in `scripts/run_final_evaluation.py`).
 
-## Speaker-independent evaluation plan
+## In-memory inference and UI isolation
 
-RAVDESS filenames encode the actor identifier (24 actors). Random utterance-level splits place the same speaker's voice in both training and test sets, which inflates apparent accuracy through speaker recognition rather than emotion generalization.
+- Uploaded audio (`.wav`, `.flac`, `.ogg`, `≤ 10 MB`, `≤ 5.5 s`) is decoded via `soundfile` from `io.BytesIO`, validated for finiteness and non-silence (`peak >= 1e-5`), preprocessed via `preprocess_waveform()`, and analyzed in a single pass through `SpeechSensePredictor.analyze_waveform()`.
+- Uploaded audio bytes are never written to disk and are cleared when the user selects **Replace or remove audio**.
+- `model_manifest.json` stores the serialized `FeaturePipelineConfig` and SHA-256 fingerprint (`652f7f8bc59f363e`); `SpeechSensePredictor` rejects any manifest mismatch at startup.
 
-To prevent leakage:
+## Reproducibility metadata
 
-- Metadata indexing in Phase 2 will preserve the raw `actor_id` field for every clip.
-- Splits created in Phase 3 will partition strictly by `actor_id`, keeping all utterances from each held-out actor inside a single split.
-- Saved split manifests will live in `data/processed/` (gitignored if derived directly from data, or stored as reproducible ID-only split specs if verified safe to share).
+Each experiment stage writes a tracked JSON summary under `data/metadata/` recording:
 
-## Reproducibility and experiment metadata
+- Random seed (`42`), split ID (`c9cccf86a5bb`), and disjoint actor IDs
+- Git commit SHA and UTC timestamp
+- Python and library versions
+- Exact preprocessing and feature-extraction parameters plus fingerprint
+- Validation metrics, error analysis, and (for Phase 6 only) single-pass test metrics and calibration diagnostics
 
-Rather than introducing a heavyweight tracking server, each future training run will write a small JSON/YAML run record alongside its artifact directory containing:
-
-- Random seed (`set_global_seed`)
-- Git commit SHA (when available)
-- Python and key library versions
-- Feature-extraction parameters (sample rate, FFT/hop settings, MFCC/mel counts)
-- Model architecture and training hyperparameters
-- Dataset identifier, split spec, and speaker IDs per split
-- Training/validation history and held-out evaluation metrics
-
-Exact bitwise reproducibility is not guaranteed across different CPUs/GPUs, operating systems, or library versions (particularly for PyTorch kernels). `set_global_seed()` reduces variance within the same environment but does not eliminate cross-platform numerical differences.
+Exact bitwise reproducibility is not guaranteed across different CPUs/GPUs, operating systems, or library versions (especially for PyTorch kernels).
